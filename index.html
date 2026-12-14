@@ -1,0 +1,2130 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тема 2 • Цифрові виходи: підключення світлодіодів і резисторів на макетній платі MB-102</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* Чітке згладжування шрифтів для максимальної якості відображення */
+        html {
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            text-rendering: optimizeLegibility;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0fdfa;
+            color: #0f172a;
+        }
+
+        .font-mono {
+            font-family: 'Roboto Mono', monospace;
+        }
+
+        .border-3 {
+            border-width: 3px;
+        }
+
+        /* Фіксовані в px розміри верхньої та нижньої панелей */
+        #app-header {
+            padding: 8px 20px;
+            gap: 8px;
+            font-size: 16px;
+        }
+        #app-header .hdr-logo { width: 42px; height: 42px; border-radius: 10px; }
+        #app-header .hdr-logo svg { width: 32px; height: 32px; }
+        #app-header .hdr-title { font-size: 20px; line-height: 1.2; }
+        #app-header .hdr-student { font-size: 13px; }
+        #app-header .hdr-pill { font-size: 14px; padding: 4px 12px; border-radius: 10px; }
+        #app-header .hdr-ctrl { font-size: 14px; padding: 4px 8px; border-radius: 8px; }
+        #app-header .hdr-progress { height: 7px; margin-top: 2px; }
+
+        /* Сцена слайда */
+        #slide-viewport {
+            padding: 12px 24px;
+            overflow: hidden;
+        }
+
+        #lesson-footer {
+            padding: 10px 24px;
+            gap: 12px;
+            font-size: 16px;
+        }
+        #footer-hint {
+            font-size: 16px;
+        }
+        #next-btn {
+            font-size: 20px;
+            padding: 10px 30px;
+            border-radius: 14px;
+            gap: 10px;
+        }
+
+        @media (max-width: 640px) {
+            #app-header { padding: 6px 12px; }
+            #app-header .hdr-title { font-size: 15px; }
+            #app-header .hdr-pill { font-size: 12px; padding: 3px 8px; }
+            #slide-viewport { padding: 8px 10px; }
+            #lesson-footer { padding: 8px 14px; }
+            #footer-hint { font-size: 13px; }
+            #next-btn { font-size: 16px; padding: 8px 20px; }
+        }
+
+        /* Картка слайда */
+        .slide-card {
+            background: #ffffff;
+            border: 3px solid #99f6e4;
+            box-shadow: 0 18px 36px -12px rgba(15, 23, 42, 0.12);
+            animation: slideIn 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(26px); }
+            to   { opacity: 1; transform: translateX(0); }
+        }
+
+        /* Блоки коду Програма / Результат */
+        .code-window {
+            background: #ffffff;
+            border: 2px solid #94a3b8;
+            box-shadow: 4px 4px 0px #cbd5e1;
+        }
+        .result-window {
+            background: #f8fafc;
+            border: 2px solid #0d9488;
+            box-shadow: 4px 4px 0px #ccfbf1;
+        }
+
+        /* Жовта рамка для важливих приміток */
+        .robot-bubble {
+            background: #fffbeb;
+            border: 3px solid #f59e0b;
+        }
+
+        /* Блоки ДОВІДКА / ПІДКАЗКА */
+        .tip-box {
+            border: 3px solid #0d9488;
+            background: #ffffff;
+        }
+        .tip-badge {
+            background: linear-gradient(90deg, #0f766e, #14b8a6);
+            clip-path: polygon(0 0, 88% 0, 100% 100%, 0% 100%);
+        }
+
+        /* Таблиці */
+        .textbook-table th {
+            background-color: #ccfbf1;
+            color: #134e4a;
+            border: 2px solid #14b8a6;
+        }
+        .textbook-table td {
+            border: 2px solid #5eead4;
+        }
+
+        /* Підсвітка синтаксису Arduino C++ */
+        .cpp-kw  { color: #0284c7; font-weight: 800; }
+        .cpp-fn  { color: #c2410c; font-weight: 800; }
+        .cpp-val { color: #0f766e; font-weight: 800; }
+        .cpp-num { color: #7e22ce; font-weight: 700; }
+        .cpp-cm  { color: #64748b; font-style: italic; }
+
+        /* Стилі онлайн-редактора Arduino IDE (темна тема) */
+        .ard-ide {
+            background: #0f172a;
+            border: 3px solid #0f766e;
+            box-shadow: 0 12px 24px -6px rgba(15, 23, 42, 0.35);
+        }
+        .ard-ide-input {
+            background: #1e293b;
+            color: #f8fafc;
+            border: 2px solid #2dd4bf;
+            caret-color: #fbbf24;
+            outline: none;
+        }
+        .ard-ide-input:focus {
+            border-color: #fbbf24;
+            box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.25);
+        }
+        .ard-ide-input:disabled {
+            opacity: 0.85;
+            cursor: not-allowed;
+        }
+
+        /* Анімація сигналу SOS (3 крапки, 3 тире, 3 крапки) */
+        @keyframes sosMorseAnim {
+            /* S: 3 короткі спалахи */
+            0%, 4%   { fill: #ef4444; filter: drop-shadow(0 0 10px #ef4444); }
+            5%, 8%   { fill: #64748b; filter: none; }
+            9%, 13%  { fill: #ef4444; filter: drop-shadow(0 0 10px #ef4444); }
+            14%, 17% { fill: #64748b; filter: none; }
+            18%, 22% { fill: #ef4444; filter: drop-shadow(0 0 10px #ef4444); }
+            23%, 30% { fill: #64748b; filter: none; }
+            /* O: 3 довгі спалахи */
+            31%, 41% { fill: #ef4444; filter: drop-shadow(0 0 12px #ef4444); }
+            42%, 45% { fill: #64748b; filter: none; }
+            46%, 56% { fill: #ef4444; filter: drop-shadow(0 0 12px #ef4444); }
+            57%, 60% { fill: #64748b; filter: none; }
+            61%, 71% { fill: #ef4444; filter: drop-shadow(0 0 12px #ef4444); }
+            72%, 78% { fill: #64748b; filter: none; }
+            /* S: 3 короткі спалахи */
+            79%, 83% { fill: #ef4444; filter: drop-shadow(0 0 10px #ef4444); }
+            84%, 87% { fill: #64748b; filter: none; }
+            88%, 92% { fill: #ef4444; filter: drop-shadow(0 0 10px #ef4444); }
+            93%, 95% { fill: #64748b; filter: none; }
+            96%, 99% { fill: #ef4444; filter: drop-shadow(0 0 10px #ef4444); }
+            100%     { fill: #64748b; filter: none; }
+        }
+        .led-sos-blink {
+            animation: sosMorseAnim 5.5s infinite;
+        }
+
+        /* Кнопки відповідей */
+        .btn-interactive {
+            transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-interactive:hover:not(:disabled) {
+            transform: translateY(-2px);
+        }
+        .btn-interactive:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        /* Акуратний скролбар */
+        ::-webkit-scrollbar { width: 10px; height: 10px; }
+        ::-webkit-scrollbar-track { background: #e2e8f0; border-radius: 6px; }
+        ::-webkit-scrollbar-thumb { background: #0d9488; border-radius: 6px; }
+    </style>
+</head>
+<body class="w-screen h-screen flex flex-col overflow-hidden bg-teal-50/60">
+
+    <!-- ===================================================================== -->
+    <!-- ВЕРХНЯ ПАНЕЛЬ СТАТУСУ ТА ПРОГРЕСУ (БЕЗ ПОВЕРНЕННЯ НАЗАД)              -->
+    <!-- ===================================================================== -->
+    <header id="app-header" class="bg-white border-b-4 border-teal-600 flex flex-wrap items-center justify-between shrink-0 shadow-sm z-20">
+        <div class="flex items-center" style="gap: 12px;">
+            <!-- Логотип Arduino -->
+            <div class="hdr-logo hidden sm:flex items-center justify-center bg-teal-50 border-2 border-teal-600 shrink-0">
+                <svg viewBox="0 0 64 64" aria-label="Arduino">
+                    <circle cx="21" cy="32" r="12" fill="none" stroke="#0d9488" stroke-width="5"/>
+                    <circle cx="43" cy="32" r="12" fill="none" stroke="#0d9488" stroke-width="5"/>
+                    <line x1="17" y1="32" x2="25" y2="32" stroke="#0f766e" stroke-width="3.5" stroke-linecap="round"/>
+                    <line x1="39" y1="32" x2="47" y2="32" stroke="#0f766e" stroke-width="3.5" stroke-linecap="round"/>
+                    <line x1="43" y1="28" x2="43" y2="36" stroke="#0f766e" stroke-width="3.5" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <div>
+                <div class="flex items-center" style="gap: 8px;">
+                    <h1 class="hdr-title font-black text-slate-900">
+                        Тема 2 • Світлодіоди і резистори на макетній платі MB-102
+                    </h1>
+                </div>
+                <p id="header-student-name" class="hdr-student font-bold text-slate-500 hidden"></p>
+            </div>
+        </div>
+
+        <!-- Індикатори прогресу та балів -->
+        <div class="flex items-center" style="gap: 10px;">
+            <span id="slide-counter" class="hdr-pill bg-slate-100 border-2 border-slate-300 text-slate-800 font-black">
+                Слайд 1 / 22
+            </span>
+            <span id="score-pill" class="hdr-pill bg-emerald-100 border-2 border-emerald-400 text-emerald-900 font-black">
+                <i class="fa-solid fa-star text-amber-500" style="margin-right: 4px;"></i><span id="score-val">0</span> / 12
+            </span>
+            <button onclick="toggleFullscreen()" class="hdr-ctrl hidden md:flex text-slate-700 hover:text-teal-700 bg-slate-100 hover:bg-teal-50 transition border-2 border-slate-300" style="padding: 7px 10px;" title="На весь екран">
+                <i class="fas fa-expand"></i>
+            </button>
+        </div>
+
+        <!-- Лінія прогресу -->
+        <div class="hdr-progress w-full bg-slate-200 rounded-full overflow-hidden">
+            <div id="progress-bar" class="h-full bg-gradient-to-r from-teal-600 via-cyan-500 to-emerald-500 transition-all duration-300" style="width: 5%;"></div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- ОСНОВНА СЦЕНА ОДНОГО ПОТОЧНОГО СЛАЙДА                                 -->
+    <!-- ===================================================================== -->
+    <main id="slide-viewport" class="slide-stage flex-grow flex items-center justify-center">
+        <div id="slide-container" class="w-full max-w-[1680px]">
+            <!-- Вміст поточного слайда генерується динамічно через JavaScript -->
+        </div>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- НИЖНЯ ПАНЕЛЬ НАВІГАЦІЇ: ЛИШЕ КНОПКА «ДАЛІ» (БЕЗ «НАЗАД»)              -->
+    <!-- ===================================================================== -->
+    <footer id="lesson-footer" class="bg-white border-t-2 border-slate-300 flex items-center justify-between shrink-0 z-20">
+        <div id="footer-hint" class="font-bold text-slate-600 flex items-center" style="gap: 8px;"></div>
+
+        <button id="next-btn" onclick="goNextSlide()" class="btn-interactive bg-teal-600 hover:bg-teal-700 disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed text-white font-black shadow-md flex items-center shrink-0">
+            <span id="next-btn-label">Розпочати заняття</span>
+            <i class="fa-solid fa-arrow-right"></i>
+        </button>
+    </footer>
+
+    <script>
+        /* =========================================================================
+           1. ГЛОБАЛЬНИЙ СТАН ЗАНЯТТЯ
+           ========================================================================= */
+        const state = {
+            currentSlide: 0,
+            firstName: '',
+            lastName: '',
+            score: 0,
+            maxScore: 12,
+            answeredSlides: {}    // { slideIndex: { isCorrect, topicLabel } }
+        };
+
+        /* Дані для інтерактивної карти макетної плати MB-102 */
+        const breadboardZones = [
+            {
+                id: 'rails_top',
+                title: '1. Верхні шини живлення (+ червона та − синя)',
+                desc: 'Поздовжні лінії вздовж усієї плати. Усі отвори в горизонтальному ряду з’єднані між собою! Сюди зручно подати спільний «мінус» (GND) або «плюс» (5V) від Arduino.'
+            },
+            {
+                id: 'group_abcde',
+                title: '2. Верхнє робоче поле (ряди A, B, C, D, E)',
+                desc: 'Кожен вертикальний стовпчик із 5 отворів (наприклад, 1A–1E) з’єднаний усередині металевою пластиною. Сусідні стовпчики (1 і 2) між собою НЕ з’єднані!'
+            },
+            {
+                id: 'trench',
+                title: '3. Центральна розділова канавка (DIP-канал)',
+                desc: 'Ізолює верхню половину робочого поля (A–E) від нижньої (F–J). Завдяки їй можна встановлювати мікросхеми, кнопки та перемички, не замикаючи їхні ніжки.'
+            },
+            {
+                id: 'group_fghij',
+                title: '4. Нижнє робоче поле (ряди F, G, H, I, J)',
+                desc: 'Працює так само, як верхнє поле: 5 отворів у кожному вертикальному стовпчику (наприклад, 15F–15J) з’єднані між собою, але ізольовані від верхнього поля A–E.'
+            },
+            {
+                id: 'rails_bottom',
+                title: '5. Нижні шини живлення (+ та −)',
+                desc: 'Дві додаткові горизонтальні шини внизу плати MB-102 (830 точок). Зверни увагу: верхні та нижні шини між собою автоматично НЕ з’єднані — за потреби їх з’єднують перемичками!'
+            }
+        ];
+
+        /* =========================================================================
+           2. СПІЛЬНА SVG-СТРІЛКА ДЛЯ БЛОКІВ КОДУ Й РЕЗУЛЬТАТУ
+           ========================================================================= */
+        const svgArrowRight = `
+            <div class="flex justify-center items-center py-1">
+                <svg viewBox="0 0 80 50" class="w-12 h-9 sm:w-16 sm:h-11 rotate-90 lg:rotate-0 shrink-0" aria-hidden="true">
+                    <path d="M6 12 Q40 46 68 20" fill="none" stroke="#0d9488" stroke-width="6" stroke-linecap="round"/>
+                    <polygon points="75,13 58,15 69,29" fill="#0d9488"/>
+                </svg>
+            </div>
+        `;
+
+        /* =========================================================================
+           3. ВИЗНАЧЕННЯ ВСІХ 21 СЛАЙДА (ТЕОРІЯ + ТБ + 12 ЗАВДАНЬ + ПІДСУМОК)
+           ========================================================================= */
+        const slides = [
+
+            /* ---------------- СЛАЙД 1: ТИТУЛЬНИЙ + ІМ'Я ТА ПРІЗВИЩЕ ---------------- */
+            {
+                type: 'intro',
+                render: () => `
+                    <div class="slide-card rounded-3xl p-6 sm:p-10 md:p-12 flex flex-col gap-7">
+                        <div class="space-y-3 text-center">
+                            <h2 class="text-3xl sm:text-5xl md:text-6xl font-black text-slate-900 leading-tight">
+                                Цифрові виходи: світлодіоди і резистори
+                                <span class="block text-teal-600 text-2xl sm:text-3xl md:text-4xl mt-2">на макетній платі MB-102 • Сигнал «SOS»</span>
+                            </h2>
+                        </div>
+
+                        <!-- Віконечко введення Імені та Прізвища -->
+                        <div class="bg-teal-50 border-3 border-teal-500 rounded-3xl p-5 sm:p-7 space-y-4">
+                            <h3 class="text-2xl sm:text-3xl font-black text-teal-950 flex items-center gap-3">
+                                <i class="fa-solid fa-robot text-teal-600"></i>
+                                Введи свої дані перед початком заняття:
+                            </h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="inp-firstname" class="block text-lg sm:text-xl font-extrabold text-slate-800 mb-1.5">Ім’я:</label>
+                                    <input id="inp-firstname" type="text" value="${escapeHtml(state.firstName)}"
+                                           oninput="handleNameInput()"
+                                           class="w-full text-xl sm:text-2xl font-bold px-5 py-3.5 rounded-2xl border-2 border-teal-500 bg-white focus:border-teal-700 focus:ring-4 focus:ring-teal-200 outline-none transition">
+                                </div>
+                                <div>
+                                    <label for="inp-lastname" class="block text-lg sm:text-xl font-extrabold text-slate-800 mb-1.5">Прізвище:</label>
+                                    <input id="inp-lastname" type="text" value="${escapeHtml(state.lastName)}"
+                                           oninput="handleNameInput()"
+                                           class="w-full text-xl sm:text-2xl font-bold px-5 py-3.5 rounded-2xl border-2 border-teal-500 bg-white focus:border-teal-700 focus:ring-4 focus:ring-teal-200 outline-none transition">
+                                </div>
+                            </div>
+                            <div id="intro-error" class="hidden bg-rose-100 border-2 border-rose-400 text-rose-900 font-bold text-lg px-4 py-2.5 rounded-xl">
+                                <i class="fa-solid fa-triangle-exclamation mr-2"></i>Будь ласка, введи і своє ім’я, і прізвище, щоб розпочати!
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+
+            /* ---------------- СЛАЙД 2: ІНСТРУКТАЖ З ТЕХНІКИ БЕЗПЕКИ ---------------- */
+            {
+                type: 'theory',
+                render: () => `
+                    <div class="slide-card rounded-3xl p-5 sm:p-8 space-y-5 border-rose-400">
+                        <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-rose-100 pb-3">
+                            <h2 class="text-2xl sm:text-4xl md:text-5xl font-black text-rose-700 flex items-center gap-3">
+                                <i class="fa-solid fa-shield-halved text-rose-600"></i>
+                                Інструктаж з техніки безпеки (ТБ)
+                            </h2>
+                            <span class="bg-rose-100 text-rose-900 border border-rose-300 font-black text-base sm:text-lg px-4 py-1 rounded-full">
+                                Розд. 2.1 • Робота з макетною платою та LED
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-base sm:text-lg font-bold">
+                            <div class="bg-rose-50 border-2 border-rose-300 rounded-2xl p-4 space-y-1.5">
+                                <div class="text-xl font-black text-rose-800 flex items-center gap-2">
+                                    <i class="fa-solid fa-plug-circle-xmark text-rose-600"></i>1. Монтаж без живлення
+                                </div>
+                                <p class="text-slate-800">Вставляй і виймай світлодіоди, резистори та перемички на макетній платі MB-102 <strong>лише при від’єднаному USB-кабелі</strong>!</p>
+                            </div>
+
+                            <div class="bg-amber-50 border-2 border-amber-400 rounded-2xl p-4 space-y-1.5">
+                                <div class="text-xl font-black text-amber-900 flex items-center gap-2">
+                                    <i class="fa-solid fa-microchip text-amber-600"></i>2. Обов’язковий резистор
+                                </div>
+                                <p class="text-slate-800">Ніколи не підключай світлодіод безпосередньо до 5 В чи цифрового піна без резистора (<strong>220–1000 Ом</strong>) — він миттєво згорить!</p>
+                            </div>
+
+                            <div class="bg-sky-50 border-2 border-sky-300 rounded-2xl p-4 space-y-1.5">
+                                <div class="text-xl font-black text-sky-900 flex items-center gap-2">
+                                    <i class="fa-solid fa-arrows-left-right text-sky-600"></i>3. Полярність світлодіода
+                                </div>
+                                <p class="text-slate-800">Дотримуйся полярності: довга ніжка (<strong>Анод +</strong>) іде до цифрового піна, а коротка (<strong>Катод −</strong>) — до шини <strong>GND</strong>.</p>
+                            </div>
+
+                            <div class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-4 space-y-1.5">
+                                <div class="text-xl font-black text-emerald-900 flex items-center gap-2">
+                                    <i class="fa-solid fa-bolt text-emerald-600"></i>4. Заборона короткого замикання
+                                </div>
+                                <p class="text-slate-800">Не встромляй обидві ніжки світлодіода або резистора в <strong>один вертикальний стовпчик</strong> із 5 отворів — це замикає деталь.</p>
+                            </div>
+
+                            <div class="bg-purple-50 border-2 border-purple-300 rounded-2xl p-4 space-y-1.5">
+                                <div class="text-xl font-black text-purple-900 flex items-center gap-2">
+                                    <i class="fa-solid fa-hand-sparkles text-purple-600"></i>5. Акуратність із контактами
+                                </div>
+                                <p class="text-slate-800">Вставляй ніжки деталей вертикально без зусиль, щоб не зігнути пружинні контакти всередині плати MB-102.</p>
+                            </div>
+
+                            <div class="bg-slate-100 border-2 border-slate-400 rounded-2xl p-4 space-y-1.5">
+                                <div class="text-xl font-black text-slate-900 flex items-center gap-2">
+                                    <i class="fa-solid fa-eye text-orange-600"></i>6. Перевірка кола
+                                </div>
+                                <p class="text-slate-800">Перед подачею живлення переконайся, що дріт <strong>GND</strong> плати Arduino з’єднаний із мінусовою шиною макетної плати.</p>
+                            </div>
+                        </div>
+
+                        <div class="robot-bubble rounded-2xl p-3.5 text-center text-lg sm:text-xl font-black text-slate-900">
+                            <i class="fa-solid fa-circle-check text-emerald-600 mr-2"></i>
+                            Пам’ятай: резистор 220 Ом захищає і світлодіод, і порт мікроконтролера Arduino від перевантаження струмом!
+                        </div>
+                    </div>
+                `
+            },
+
+            /* ---------------- СЛАЙД 3: ЗАВДАННЯ 1/12 (ТЕСТ З ТБ) ---------------- */
+            {
+                type: 'choice',
+                taskNum: 1,
+                topicLabel: 'Техніка безпеки під час підключення LED та резисторів',
+                question: 'Що станеться, якщо підключити світлодіод до цифрового піна Arduino (5 В) та GND БЕЗ струмообмежувального резистора?',
+                options: [
+                    'Через світлодіод пройде занадто великий струм, і він перегорить або пошкодить пін Arduino',
+                    'Світлодіод світитиметься у 10 разів довше і яскравіше без шкоди',
+                    'Arduino автоматично перемкнеться в режим Wi-Fi',
+                    'Світлодіод почне працювати як датчик температури'
+                ],
+                correct: 0,
+                explanation: 'Світлодіод має дуже малий власний опір. Без резистора (220 Ом) сила струму перевищує допустимі 20–40 мА, що призводить до перегріву й виходу з ладу світлодіода або порту мікроконтролера.'
+            },
+
+            /* ---------------- СЛАЙД 4: ТЕОРІЯ — БУДОВА МАКЕТНОЇ ПЛАТИ MB-102 ---------------- */
+            {
+                type: 'theory',
+                onMount: () => selectBreadboardZone(0),
+                render: () => `
+                    <div class="slide-card rounded-3xl p-5 sm:p-8 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h2 class="text-2xl sm:text-4xl font-black text-teal-800 flex items-center gap-3">
+                                <span class="inline-block w-8 h-6 bg-amber-400" style="clip-path: polygon(0 0, 75% 0, 100% 50%, 75% 100%, 0 100%, 25% 50%);"></span>
+                                Як влаштована макетна плата MB-102 (830 точок)
+                            </h2>
+                            <span class="text-sm sm:text-base font-extrabold text-teal-900 bg-teal-100 border border-teal-400 px-3.5 py-1 rounded-full">
+                                <i class="fa-solid fa-hand-pointer mr-1"></i>Натисни на зону плати!
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+                            <!-- Реалістична модель макетної плати MB-102 (830 точок) -->
+                            <div class="lg:col-span-7 bg-slate-100 border-2 border-slate-300 rounded-2xl p-2.5 flex flex-col items-center shadow-inner">
+                                <svg id="realistic-mb102-svg" viewBox="0 0 920 350" class="w-full h-auto select-none drop-shadow-md" aria-label="Реалістична макетна плата MB-102">
+                                    <defs>
+                                        <linearGradient id="mbBodyGrad" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="0%" stop-color="#f8fafc"/>
+                                            <stop offset="50%" stop-color="#f1f5f9"/>
+                                            <stop offset="100%" stop-color="#e2e8f0"/>
+                                        </linearGradient>
+                                        <linearGradient id="mbTrenchGrad" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="0%" stop-color="#cbd5e1"/>
+                                            <stop offset="50%" stop-color="#e2e8f0"/>
+                                            <stop offset="100%" stop-color="#cbd5e1"/>
+                                        </linearGradient>
+                                    </defs>
+
+                                    <!-- Кріпильні виступи зверху плати -->
+                                    <rect x="110" y="3" width="22" height="9" rx="2" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="1"/>
+                                    <rect x="449" y="3" width="22" height="9" rx="2" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="1"/>
+                                    <rect x="788" y="3" width="22" height="9" rx="2" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="1"/>
+
+                                    <!-- Основний корпус плати MB-102 -->
+                                    <rect x="10" y="10" width="900" height="330" rx="8" fill="url(#mbBodyGrad)" stroke="#cbd5e1" stroke-width="2.5"/>
+
+                                    <!-- Розділові канавки між шинами живлення та робочим полем -->
+                                    <line x1="12" y1="68" x2="908" y2="68" stroke="#cbd5e1" stroke-width="2"/>
+                                    <line x1="12" y1="282" x2="908" y2="282" stroke="#cbd5e1" stroke-width="2"/>
+
+                                    <!-- Центральна DIP-канавка -->
+                                    <rect x="12" y="167" width="900" height="16" fill="url(#mbTrenchGrad)"/>
+                                    <line x1="12" y1="167" x2="908" y2="167" stroke="#94a3b8" stroke-width="1"/>
+                                    <line x1="12" y1="183" x2="908" y2="183" stroke="#94a3b8" stroke-width="1"/>
+
+                                    <!-- Лінії шин живлення (+ червона, - синя) -->
+                                    <!-- Верхні -->
+                                    <line x1="48" y1="19" x2="872" y2="19" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/>
+                                    <text x="27" y="26" font-size="18" font-weight="900" fill="#ef4444" font-family="Inter, sans-serif">+</text>
+                                    <text x="884" y="26" font-size="18" font-weight="900" fill="#ef4444" font-family="Inter, sans-serif">+</text>
+
+                                    <line x1="48" y1="60" x2="872" y2="60" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/>
+                                    <text x="28" y="63" font-size="20" font-weight="900" fill="#2563eb" font-family="Inter, sans-serif">−</text>
+                                    <text x="885" y="63" font-size="20" font-weight="900" fill="#2563eb" font-family="Inter, sans-serif">−</text>
+
+                                    <!-- Нижні -->
+                                    <line x1="48" y1="290" x2="872" y2="290" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/>
+                                    <text x="27" y="297" font-size="18" font-weight="900" fill="#ef4444" font-family="Inter, sans-serif">+</text>
+                                    <text x="884" y="297" font-size="18" font-weight="900" fill="#ef4444" font-family="Inter, sans-serif">+</text>
+
+                                    <line x1="48" y1="331" x2="872" y2="331" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/>
+                                    <text x="28" y="334" font-size="20" font-weight="900" fill="#2563eb" font-family="Inter, sans-serif">−</text>
+                                    <text x="885" y="334" font-size="20" font-weight="900" fill="#2563eb" font-family="Inter, sans-serif">−</text>
+
+                                    <!-- Контейнер для всіх 830 контактних отворів та маркування (генерується скриптом) -->
+                                    <g id="mb102-holes-layer"></g>
+
+                                    <!-- Інтерактивні клікабельні зони підсвітки -->
+                                    <g onclick="selectBreadboardZone(0)" class="cursor-pointer">
+                                        <rect id="mb-zone-rect-0" x="14" y="12" width="892" height="55" rx="5" fill="transparent" stroke="transparent" stroke-width="3"/>
+                                    </g>
+                                    <g onclick="selectBreadboardZone(1)" class="cursor-pointer">
+                                        <rect id="mb-zone-rect-1" x="14" y="70" width="892" height="96" rx="5" fill="transparent" stroke="transparent" stroke-width="3"/>
+                                    </g>
+                                    <g onclick="selectBreadboardZone(2)" class="cursor-pointer">
+                                        <rect id="mb-zone-rect-2" x="14" y="167" width="892" height="16" rx="3" fill="transparent" stroke="transparent" stroke-width="2.5"/>
+                                    </g>
+                                    <g onclick="selectBreadboardZone(3)" class="cursor-pointer">
+                                        <rect id="mb-zone-rect-3" x="14" y="184" width="892" height="96" rx="5" fill="transparent" stroke="transparent" stroke-width="3"/>
+                                    </g>
+                                    <g onclick="selectBreadboardZone(4)" class="cursor-pointer">
+                                        <rect id="mb-zone-rect-4" x="14" y="283" width="892" height="55" rx="5" fill="transparent" stroke="transparent" stroke-width="3"/>
+                                    </g>
+                                </svg>
+                            </div>
+
+                            <!-- Панель опису обраної зони -->
+                            <div class="lg:col-span-5 space-y-3">
+                                <div class="flex flex-wrap gap-1.5">
+                                    ${breadboardZones.map((z, idx) => `
+                                        <button id="bb-btn-${idx}" onclick="selectBreadboardZone(${idx})"
+                                                class="px-3 py-1.5 rounded-xl text-sm sm:text-base font-extrabold border-2 transition">
+                                            Зона ${idx + 1}
+                                        </button>
+                                    `).join('')}
+                                </div>
+
+                                <div id="breadboard-zone-info" class="bg-teal-50 border-3 border-teal-500 rounded-2xl p-4 sm:p-5 space-y-2"></div>
+
+                                <div class="robot-bubble rounded-2xl p-3.5 text-base sm:text-lg font-bold text-slate-900">
+                                    <strong>Головне правило MB-102:</strong> крайні шини живлення (+ і −) з’єднані <strong>горизонтально</strong>, а внутрішні групи a–e та f–j — <strong>вертикально</strong> (по 5 гнізд)!
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+
+            /* ---------------- СЛАЙД 5: ЗАВДАННЯ 2/12 (ТЕСТ — МАКЕТНА ПЛАТА MB-102) ---------------- */
+            {
+                type: 'choice',
+                taskNum: 2,
+                topicLabel: 'Внутрішні з’єднання макетної плати MB-102',
+                question: 'Як з’єднані між собою отвори в центральній робочій зоні (ряди A–E та F–J) макетної плати MB-102?',
+                options: [
+                    'Вертикальними стовпчиками по 5 отворів (наприклад, 10A–10E), розділеними центральною канавкою',
+                    'Усі 830 отворів з’єднані в одну спільну металеву пластину',
+                    'Лише по діагоналі з лівого верхнього кута в правий нижній',
+                    'Отвори взагалі не з’єднані між собою всередині плати'
+                ],
+                correct: 0,
+                explanation: 'У робочій зоні плати MB-102 контакти об’єднані у вертикальні групи по 5 гнізд (A–E зверху та F–J знизу), а посередині проходить ізолююча канавка.'
+            },
+
+            /* ---------------- СЛАЙД 6: ТЕОРІЯ — СВІТЛОДІОД (АНОД/КАТОД) ТА РЕЗИСТОР ---------------- */
+            {
+                type: 'theory',
+                render: () => `
+                    <div class="slide-card rounded-3xl p-5 sm:p-8 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h2 class="text-2xl sm:text-4xl font-black text-sky-800">Світлодіод (LED) та резистор: як не переплутати ніжки</h2>
+                            <span class="bg-sky-100 text-sky-900 font-black text-base sm:text-lg px-4 py-1 rounded-full">Розд. 2.1 • Світлодіод і резистор</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+                            <!-- Реалістичні світлодіод та резистор з підписами -->
+                            <div class="lg:col-span-4 bg-white border-2 border-emerald-400 rounded-2xl p-3.5 flex flex-col items-center justify-between gap-2 shadow-sm">
+                                <svg viewBox="0 0 240 285" class="w-full max-w-[185px] h-auto select-none" aria-label="Реалістичний зелений світлодіод">
+                                    <defs>
+                                        <!-- Градієнт корпусу зеленого світлодіода -->
+                                        <linearGradient id="ledBodyGreen" x1="0" y1="0" x2="1" y2="0">
+                                            <stop offset="0%" stop-color="#059669"/>
+                                            <stop offset="22%" stop-color="#34d399"/>
+                                            <stop offset="50%" stop-color="#10b981"/>
+                                            <stop offset="78%" stop-color="#6ee7b7"/>
+                                            <stop offset="100%" stop-color="#047857"/>
+                                        </linearGradient>
+                                        <!-- Градієнт купола -->
+                                        <radialGradient id="ledDomeGreen" cx="42%" cy="35%" r="60%">
+                                            <stop offset="0%" stop-color="#a7f3d0"/>
+                                            <stop offset="45%" stop-color="#10b981"/>
+                                            <stop offset="100%" stop-color="#047857"/>
+                                        </radialGradient>
+                                        <!-- Градієнт металевих ніжок -->
+                                        <linearGradient id="pinMetal" x1="0" y1="0" x2="1" y2="0">
+                                            <stop offset="0%" stop-color="#64748b"/>
+                                            <stop offset="35%" stop-color="#f1f5f9"/>
+                                            <stop offset="65%" stop-color="#94a3b8"/>
+                                            <stop offset="100%" stop-color="#475569"/>
+                                        </linearGradient>
+                                        <!-- Градієнт потовщення-фіксатора на ніжці -->
+                                        <linearGradient id="pinCollar" x1="0" y1="0" x2="1" y2="0">
+                                            <stop offset="0%" stop-color="#475569"/>
+                                            <stop offset="40%" stop-color="#ffffff"/>
+                                            <stop offset="70%" stop-color="#94a3b8"/>
+                                            <stop offset="100%" stop-color="#334155"/>
+                                        </linearGradient>
+                                    </defs>
+
+                                    <!-- Ліва ніжка: Катод (−) коротша -->
+                                    <rect x="97" y="116" width="5.5" height="122" rx="1.5" fill="url(#pinMetal)"/>
+                                    <rect x="95.2" y="142" width="9" height="16" rx="2" fill="url(#pinCollar)" stroke="#64748b" stroke-width="0.6"/>
+
+                                    <!-- Права ніжка: Анод (+) довша -->
+                                    <rect x="133" y="116" width="5.5" height="150" rx="1.5" fill="url(#pinMetal)"/>
+                                    <rect x="131.2" y="142" width="9" height="16" rx="2" fill="url(#pinCollar)" stroke="#64748b" stroke-width="0.6"/>
+
+                                    <!-- Купол світлодіода -->
+                                    <path d="M84 48 A36 36 0 0 1 156 48 L156 108 L84 108 Z" fill="url(#ledBodyGreen)"/>
+                                    <path d="M84 48 A36 36 0 0 1 156 48" fill="url(#ledDomeGreen)"/>
+
+                                    <!-- Внутрішня арматура -->
+                                    <path d="M99.5 112 L99.5 76 L92 68 L109 68 L103 76 L103 112 Z" fill="#065f46" opacity="0.48"/>
+                                    <path d="M135.5 112 L135.5 74 L123 68 L138 68 L138 112 Z" fill="#065f46" opacity="0.48"/>
+                                    <path d="M101 68 Q116 59 130 68" fill="none" stroke="#a7f3d0" stroke-width="1.3" opacity="0.75"/>
+
+                                    <!-- Спідничка -->
+                                    <rect x="78" y="106" width="84" height="11" rx="2.5" fill="url(#ledBodyGreen)" stroke="#059669" stroke-width="0.8"/>
+                                    <line x1="79" y1="107" x2="161" y2="107" stroke="#a7f3d0" stroke-width="1.2" opacity="0.8"/>
+
+                                    <!-- Відблиски -->
+                                    <ellipse cx="101" cy="31" rx="5.5" ry="3.5" transform="rotate(-25 101 31)" fill="#ffffff" opacity="0.88"/>
+                                    <ellipse cx="137" cy="31" rx="4.5" ry="3" transform="rotate(25 137 31)" fill="#ffffff" opacity="0.78"/>
+                                    <rect x="91" y="42" width="5" height="58" rx="2.5" fill="#ffffff" opacity="0.32"/>
+
+                                    <!-- Підписи Анода та Катода -->
+                                    <rect x="12" y="214" width="78" height="30" rx="8" fill="#ffe4e6" stroke="#f43f5e" stroke-width="2"/>
+                                    <text x="51" y="234" text-anchor="middle" font-size="14" font-weight="900" fill="#be123c">− Катод</text>
+                                    <line x1="90" y1="229" x2="96" y2="229" stroke="#f43f5e" stroke-width="2"/>
+
+                                    <rect x="146" y="244" width="82" height="30" rx="8" fill="#d1fae5" stroke="#10b981" stroke-width="2"/>
+                                    <text x="187" y="264" text-anchor="middle" font-size="14" font-weight="900" fill="#047857">+ Анод</text>
+                                    <line x1="140" y1="259" x2="146" y2="259" stroke="#10b981" stroke-width="2"/>
+                                </svg>
+
+                                <!-- Реалістичний металоплівковий резистор (як на фото) -->
+                                <div class="w-full bg-amber-50/70 border border-amber-300 rounded-xl p-2 flex flex-col items-center">
+                                    <svg viewBox="0 0 260 115" class="w-full max-w-[225px] h-auto select-none drop-shadow-sm" aria-label="Реалістичний резистор">
+                                        <defs>
+                                            <linearGradient id="resLeadGrad" x1="0" y1="0" x2="0" y2="1">
+                                                <stop offset="0%" stop-color="#64748b"/>
+                                                <stop offset="35%" stop-color="#f8fafc"/>
+                                                <stop offset="70%" stop-color="#94a3b8"/>
+                                                <stop offset="100%" stop-color="#475569"/>
+                                            </linearGradient>
+                                            <linearGradient id="resBlueBody" x1="0" y1="0" x2="0" y2="1">
+                                                <stop offset="0%" stop-color="#0284c7"/>
+                                                <stop offset="28%" stop-color="#38bdf8"/>
+                                                <stop offset="55%" stop-color="#0ea5e9"/>
+                                                <stop offset="85%" stop-color="#0369a1"/>
+                                                <stop offset="100%" stop-color="#075985"/>
+                                            </linearGradient>
+                                        </defs>
+
+                                        <g transform="rotate(-24 130 58)">
+                                            <!-- Металеві луджені виводи -->
+                                            <rect x="8" y="53" width="244" height="10" rx="3" fill="url(#resLeadGrad)" stroke="#64748b" stroke-width="0.6"/>
+
+                                            <!-- Глянцевий блакитний корпус із характерним звуженням посередині -->
+                                            <path d="M56 52 Q64 52 68 41 Q73 30 86 30 Q98 30 106 35 L154 35 Q162 30 174 30 Q187 30 192 41 Q196 52 204 52 L204 64 Q196 64 192 75 Q187 86 174 86 Q162 86 154 81 L106 81 Q98 86 86 86 Q73 86 68 75 Q64 64 56 64 Z"
+                                                  fill="url(#resBlueBody)" stroke="#0369a1" stroke-width="1.2"/>
+
+                                            <!-- Кольорові маркувальні кільця (як на зразку) -->
+                                            <!-- 1. Коричнева смужка на лівому потовщенні -->
+                                            <path d="M77 32 Q82 58 77 84 L85 85 Q90 58 85 31 Z" fill="#7c2d12"/>
+                                            <!-- 2. Чорна смужка -->
+                                            <rect x="98" y="34" width="8.5" height="48" rx="1.5" fill="#0f172a"/>
+                                            <!-- 3. Червона смужка -->
+                                            <rect x="115" y="35" width="8.5" height="46" rx="1.5" fill="#b91c1c"/>
+                                            <!-- 4. Чорна смужка -->
+                                            <rect x="132" y="35" width="8.5" height="46" rx="1.5" fill="#0f172a"/>
+                                            <!-- 5. Коричнева смужка на правому потовщенні -->
+                                            <path d="M174 31 Q179 58 174 85 L182 84 Q187 58 182 32 Z" fill="#7c2d12"/>
+
+                                            <!-- Глянцеві лакові відблиски зверху корпусу -->
+                                            <path d="M76 38 Q86 34 98 38" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" opacity="0.82"/>
+                                            <line x1="108" y1="39" x2="152" y2="39" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" opacity="0.68"/>
+                                            <path d="M164 38 Q174 34 184 38" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.78"/>
+                                        </g>
+                                        <text x="130" y="109" text-anchor="middle" font-size="12.5" font-weight="900" fill="#92400e">Резистор (без полярності)</text>
+                                    </svg>
+                                </div>
+                            </div>
+
+                            <!-- Поруч: Світлодіод та Резистор -->
+                            <div class="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
+                                <!-- Світлодіод -->
+                                <div class="bg-sky-50 border-2 border-sky-400 rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3">
+                                    <div class="space-y-2">
+                                        <h3 class="text-xl sm:text-2xl font-black text-sky-950 flex items-center gap-2">
+                                            <i class="fa-solid fa-lightbulb text-amber-500"></i>Світлодіод (LED)
+                                        </h3>
+                                        <p class="text-base sm:text-lg font-semibold text-slate-800 leading-snug">
+                                            Пропускає струм лише в <strong>одному напрямку</strong> — має полярність:
+                                        </p>
+                                    </div>
+                                    <div class="space-y-2 text-base font-bold text-slate-900">
+                                        <div class="bg-white border border-sky-300 rounded-xl px-3.5 py-2">
+                                            <span class="text-emerald-700 font-black">+ АНОД:</span> довга ніжка → до цифрового піна (<code class="font-mono">D8 / D13</code>).
+                                        </div>
+                                        <div class="bg-white border border-sky-300 rounded-xl px-3.5 py-2">
+                                            <span class="text-rose-700 font-black">− КАТОД:</span> коротка ніжка та зріз → до <code class="font-mono font-black">GND</code>.
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Резистор -->
+                                <div class="bg-amber-50 border-2 border-amber-400 rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3">
+                                    <div class="space-y-2">
+                                        <h3 class="text-xl sm:text-2xl font-black text-amber-950 flex items-center gap-2">
+                                            <i class="fa-solid fa-wave-square text-orange-600"></i>Резистор (220 Ом – 1 кОм)
+                                        </h3>
+                                        <p class="text-base sm:text-lg font-semibold text-slate-800 leading-snug">
+                                            <strong>Не має полярності</strong> та вмикається <strong>послідовно</strong>, щоб обмежити струм і вберегти LED та порт Arduino.
+                                        </p>
+                                    </div>
+                                    <div class="bg-white border border-amber-300 rounded-xl p-3 space-y-1.5 text-base font-bold text-slate-800">
+                                        <div>• <strong>220 Ом</strong> (<em>червоний–червоний–коричневий</em>) — яскравий спалах.</div>
+                                        <div>• <strong>1 кОм</strong> — м’якше, але повністю безпечне світіння.</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+
+            /* ---------------- СЛАЙД 7: ЗАВДАННЯ 3/12 (ТЕСТ — ПОЛЯРНІСТЬ СВІТЛОДІОДА) ---------------- */
+            {
+                type: 'choice',
+                taskNum: 3,
+                topicLabel: 'Полярність світлодіода: Анод (+) і Катод (−)',
+                question: 'Як правильно визначити ніжки звичайного світлодіода для підключення до Arduino?',
+                options: [
+                    'Довга ніжка — це Анод (+), підключається до сигнального піна; коротка — Катод (−), підключається до GND',
+                    'Коротка ніжка — це Анод (+), а довга — Катод (−)',
+                    'Обидві ніжки завжди однакової довжини, і полярність не має значення',
+                    'Довга ніжка підключається до 5V, а коротка залишається в повітрі'
+                ],
+                correct: 0,
+                explanation: 'У нового світлодіода довший вивід — це позитивний електрод (Анод +), а коротший вивід біля плаского зрізу спіднички корпусу — негативний електрод (Катод −, GND).'
+            },
+
+            /* ---------------- СЛАЙД 8: ТЕОРІЯ — СХЕМА ПІДКЛЮЧЕННЯ ЗОВНІШНЬОГО LED ДО ПІНА 8 ---------------- */
+            {
+                type: 'theory',
+                render: () => `
+                    <div class="slide-card rounded-3xl p-5 sm:p-8 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h2 class="text-2xl sm:text-4xl font-black text-teal-800">Збираємо схему: зовнішній світлодіод на піні D8</h2>
+                            <span class="bg-teal-100 text-teal-900 font-black text-base sm:text-lg px-4 py-1 rounded-full">Розд. 2.1 • Практична збірка</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+                            <!-- Реалістична плата Arduino Uno R3 та схема підключення LED до D8 -->
+                            <div class="lg:col-span-6 bg-slate-50 border-2 border-slate-300 rounded-2xl p-3 flex flex-col items-center">
+                                <svg viewBox="0 0 650 315" class="w-full h-auto select-none drop-shadow-sm" aria-label="Реалістична плата Arduino Uno R3 зі схемою підключення LED до D8">
+                                    <defs>
+                                        <linearGradient id="unoPcbGrad" x1="0" y1="0" x2="1" y2="1">
+                                            <stop offset="0%" stop-color="#0d9488"/>
+                                            <stop offset="55%" stop-color="#0f766e"/>
+                                            <stop offset="100%" stop-color="#115e59"/>
+                                        </linearGradient>
+                                        <linearGradient id="unoUsbMetal" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="0%" stop-color="#e2e8f0"/>
+                                            <stop offset="30%" stop-color="#cbd5e1"/>
+                                            <stop offset="75%" stop-color="#94a3b8"/>
+                                            <stop offset="100%" stop-color="#64748b"/>
+                                        </linearGradient>
+                                        <linearGradient id="unoChipGrad" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="0%" stop-color="#334155"/>
+                                            <stop offset="50%" stop-color="#1e293b"/>
+                                            <stop offset="100%" stop-color="#0f172a"/>
+                                        </linearGradient>
+                                    </defs>
+
+                                    <!-- ==================== ПЛАТА ARDUINO UNO R3 ==================== -->
+                                    <!-- Текстоліт із характерним виступом праворуч -->
+                                    <path d="M52 22 L382 22 L382 40 L398 54 L398 258 L382 272 L382 288 L52 288 Z"
+                                          fill="url(#unoPcbGrad)" stroke="#134e4a" stroke-width="2.5" stroke-linejoin="round"/>
+
+                                    <!-- Декоративні друковані доріжки на платі -->
+                                    <g stroke="#2dd4bf" stroke-width="1.3" fill="none" opacity="0.32">
+                                        <path d="M135 120 L185 120 L205 140 L260 140"/>
+                                        <path d="M135 130 L178 130 L198 150 L260 150"/>
+                                        <path d="M210 65 L210 95 L235 115"/>
+                                        <path d="M230 65 L230 90 L250 105"/>
+                                        <path d="M250 65 L250 85 L268 100"/>
+                                        <path d="M170 215 L195 195 L220 195"/>
+                                    </g>
+
+                                    <!-- 4 монтажні отвори плати -->
+                                    <circle cx="115" cy="40" r="6.5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2.2"/>
+                                    <circle cx="384" cy="64" r="6.5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2.2"/>
+                                    <circle cx="384" cy="248" r="6.5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2.2"/>
+                                    <circle cx="122" cy="272" r="6.5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2.2"/>
+
+                                    <!-- Кнопка RESET у лівому верхньому куті -->
+                                    <rect x="60" y="27" width="32" height="32" rx="4" fill="#e2e8f0" stroke="#64748b" stroke-width="1.5"/>
+                                    <circle cx="76" cy="43" r="8.5" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+                                    <text x="58" y="43" text-anchor="middle" font-size="6.5" font-weight="900" fill="#ffffff" transform="rotate(-90 58 43)">RESET</text>
+
+                                    <!-- Металевий роз'єм USB Type-B -->
+                                    <rect x="14" y="66" width="84" height="62" rx="4" fill="url(#unoUsbMetal)" stroke="#475569" stroke-width="2"/>
+                                    <line x1="22" y1="73" x2="92" y2="73" stroke="#f8fafc" stroke-width="1.8" opacity="0.85"/>
+                                    <line x1="22" y1="121" x2="92" y2="121" stroke="#334155" stroke-width="1.5" opacity="0.6"/>
+
+                                    <!-- Чорний циліндричний роз'єм живлення DC 7-12V -->
+                                    <rect x="36" y="226" width="66" height="44" rx="4" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
+                                    <rect x="36" y="232" width="14" height="32" rx="2" fill="#334155"/>
+
+                                    <!-- Два сріблясті електролітичні конденсатори -->
+                                    <circle cx="145" cy="248" r="16" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>
+                                    <path d="M132 239 A16 16 0 0 1 158 239 Z" fill="#1e293b"/>
+                                    <circle cx="182" cy="248" r="16" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>
+                                    <path d="M169 239 A16 16 0 0 1 195 239 Z" fill="#1e293b"/>
+
+                                    <!-- Стабілізатор напруги AMS1117 -->
+                                    <rect x="78" y="186" width="22" height="28" rx="2" fill="#1e293b" stroke="#94a3b8" stroke-width="1"/>
+                                    <rect x="72" y="193" width="6" height="14" fill="#cbd5e1"/>
+
+                                    <!-- Кварцовий резонатор 16 МГц -->
+                                    <rect x="120" y="132" width="48" height="16" rx="8" fill="#f1f5f9" stroke="#64748b" stroke-width="1.8"/>
+
+                                    <!-- USB-контролер / CH340G -->
+                                    <rect x="135" y="88" width="28" height="28" rx="3" fill="#1e293b" stroke="#94a3b8" stroke-width="1"/>
+
+                                    <!-- Індикатори L, TX, RX, ON -->
+                                    <rect x="184" y="75" width="7" height="4.5" rx="1" fill="#fbbf24"/>
+                                    <text x="175" y="80" font-size="7.5" font-weight="900" fill="#ffffff">L</text>
+                                    <rect x="184" y="102" width="7" height="4.5" rx="1" fill="#fde047"/>
+                                    <text x="168" y="107" font-size="7.5" font-weight="900" fill="#ffffff">TX</text>
+                                    <rect x="184" y="116" width="7" height="4.5" rx="1" fill="#fde047"/>
+                                    <text x="168" y="121" font-size="7.5" font-weight="900" fill="#ffffff">RX</text>
+                                    <rect x="336" y="84" width="7" height="4.5" rx="1" fill="#4ade80"/>
+                                    <text x="346" y="89" font-size="7.5" font-weight="900" fill="#ffffff">ON</text>
+
+                                    <!-- Фірмовий логотип Arduino (знак нескінченності з - та +) -->
+                                    <g transform="translate(226, 86)">
+                                        <circle cx="18" cy="18" r="15" fill="none" stroke="#ffffff" stroke-width="4.5"/>
+                                        <circle cx="48" cy="18" r="15" fill="none" stroke="#ffffff" stroke-width="4.5"/>
+                                        <line x1="12" y1="18" x2="24" y2="18" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/>
+                                        <line x1="42" y1="18" x2="54" y2="18" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/>
+                                        <line x1="48" y1="12" x2="48" y2="24" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/>
+                                        <text x="33" y="47" text-anchor="middle" font-size="13.5" font-weight="900" fill="#ffffff" letter-spacing="1.2">ARDUINO</text>
+                                        <rect x="4" y="52" width="38" height="15" rx="2" fill="#ffffff"/>
+                                        <text x="23" y="63.5" text-anchor="middle" font-size="11" font-weight="900" fill="#0f766e">UNO</text>
+                                        <rect x="44" y="52" width="22" height="15" rx="2" fill="none" stroke="#ffffff" stroke-width="1.5"/>
+                                        <text x="55" y="63.5" text-anchor="middle" font-size="10.5" font-weight="900" fill="#ffffff">R3</text>
+                                    </g>
+
+                                    <!-- Великий мікроконтролер ATmega328P у DIP-28 корпусі -->
+                                    <g transform="translate(204, 184)">
+                                        <rect x="0" y="0" width="166" height="44" rx="3" fill="url(#unoChipGrad)" stroke="#0f172a" stroke-width="1.5"/>
+                                        <rect x="6" y="6" width="154" height="32" rx="2" fill="#1e293b" stroke="#475569" stroke-width="1"/>
+                                        <text x="83" y="26" text-anchor="middle" font-size="10.5" font-weight="800" fill="#94a3b8" font-family="Roboto Mono, monospace">ATMEGA328P-PU</text>
+                                        <!-- Металеві ніжки мікросхеми -->
+                                        <g fill="#cbd5e1">
+                                            <rect x="10" y="-3" width="5" height="3"/><rect x="21" y="-3" width="5" height="3"/><rect x="32" y="-3" width="5" height="3"/><rect x="43" y="-3" width="5" height="3"/><rect x="54" y="-3" width="5" height="3"/><rect x="65" y="-3" width="5" height="3"/><rect x="76" y="-3" width="5" height="3"/>
+                                            <rect x="87" y="-3" width="5" height="3"/><rect x="98" y="-3" width="5" height="3"/><rect x="109" y="-3" width="5" height="3"/><rect x="120" y="-3" width="5" height="3"/><rect x="131" y="-3" width="5" height="3"/><rect x="142" y="-3" width="5" height="3"/><rect x="153" y="-3" width="5" height="3"/>
+                                            <rect x="10" y="44" width="5" height="3"/><rect x="21" y="44" width="5" height="3"/><rect x="32" y="44" width="5" height="3"/><rect x="43" y="44" width="5" height="3"/><rect x="54" y="44" width="5" height="3"/><rect x="65" y="44" width="5" height="3"/><rect x="76" y="44" width="5" height="3"/>
+                                            <rect x="87" y="44" width="5" height="3"/><rect x="98" y="44" width="5" height="3"/><rect x="109" y="44" width="5" height="3"/><rect x="120" y="44" width="5" height="3"/><rect x="131" y="44" width="5" height="3"/><rect x="142" y="44" width="5" height="3"/><rect x="153" y="44" width="5" height="3"/>
+                                        </g>
+                                    </g>
+
+                                    <!-- Роз'єм ICSP праворуч -->
+                                    <rect x="368" y="134" width="22" height="34" rx="2" fill="#1e293b"/>
+                                    <circle cx="374" cy="141" r="2" fill="#fbbf24"/><circle cx="384" cy="141" r="2" fill="#fbbf24"/>
+                                    <circle cx="374" cy="151" r="2" fill="#fbbf24"/><circle cx="384" cy="151" r="2" fill="#fbbf24"/>
+                                    <circle cx="374" cy="161" r="2" fill="#fbbf24"/><circle cx="384" cy="161" r="2" fill="#fbbf24"/>
+
+                                    <!-- Верхня гребінка цифрових пінів (SCL..GND, 13..0) -->
+                                    <rect x="132" y="22" width="112" height="17" rx="2" fill="#1e293b"/>
+                                    <rect x="252" y="22" width="124" height="17" rx="2" fill="#1e293b"/>
+                                    <rect x="206" y="41" width="13" height="18" rx="1.5" fill="#ffffff"/>
+                                    <text x="212.5" y="54" text-anchor="middle" font-size="6.5" font-weight="900" fill="#0f766e" transform="rotate(-90 212.5 50)">GND</text>
+                                    <text x="225" y="53" text-anchor="middle" font-size="8.5" font-weight="900" fill="#ffffff">13</text>
+                                    <text x="239" y="53" text-anchor="middle" font-size="8.5" font-weight="900" fill="#ffffff">12</text>
+                                    <text x="257" y="53" text-anchor="middle" font-size="8.5" font-weight="900" fill="#ffffff">11</text>
+                                    <text x="272" y="53" text-anchor="middle" font-size="8.5" font-weight="900" fill="#ffffff">10</text>
+                                    <text x="286" y="53" text-anchor="middle" font-size="8.5" font-weight="900" fill="#ffffff">9</text>
+                                    <!-- Виділений пін D8 -->
+                                    <rect x="293" y="41" width="14" height="16" rx="2" fill="#fbbf24"/>
+                                    <text x="300" y="53" text-anchor="middle" font-size="9.5" font-weight="900" fill="#0f172a">8</text>
+                                    <text x="316" y="53" text-anchor="middle" font-size="8.5" font-weight="900" fill="#ffffff">7</text>
+                                    <text x="330" y="53" text-anchor="middle" font-size="8.5" font-weight="900" fill="#ffffff">6</text>
+                                    <text x="344" y="53" text-anchor="middle" font-size="8.5" font-weight="900" fill="#ffffff">5</text>
+                                    <text x="358" y="53" text-anchor="middle" font-size="8.5" font-weight="900" fill="#ffffff">4</text>
+                                    <text x="370" y="53" text-anchor="middle" font-size="8.5" font-weight="900" fill="#ffffff">3</text>
+                                    <text x="272" y="68" text-anchor="middle" font-size="8" font-weight="900" fill="#ffffff" letter-spacing="0.6">DIGITAL (PWM~)</text>
+
+                                    <!-- Нижня гребінка живлення (POWER) та аналогових входів (A0-A5) -->
+                                    <rect x="206" y="271" width="84" height="17" rx="2" fill="#1e293b"/>
+                                    <rect x="298" y="271" width="78" height="17" rx="2" fill="#1e293b"/>
+                                    <text x="218" y="266" text-anchor="middle" font-size="7.5" font-weight="900" fill="#ffffff">3.3V</text>
+                                    <text x="236" y="266" text-anchor="middle" font-size="7.5" font-weight="900" fill="#ffffff">5V</text>
+                                    <!-- Виділений пін GND -->
+                                    <rect x="247" y="255" width="26" height="14" rx="2" fill="#ffffff"/>
+                                    <text x="260" y="265" text-anchor="middle" font-size="8" font-weight="900" fill="#0f766e">GND</text>
+                                    <text x="282" y="266" text-anchor="middle" font-size="7.5" font-weight="900" fill="#ffffff">Vin</text>
+                                    <text x="336" y="266" text-anchor="middle" font-size="7.5" font-weight="900" fill="#ffffff">A0..A5</text>
+
+                                    <!-- ==================== ЗОВНІШНЄ КОЛО: D8 -> РЕЗИСТОР -> LED -> GND ==================== -->
+                                    <!-- Перемичка від піна D8 -->
+                                    <path d="M300 30 L300 10 L465 10 L465 66" fill="none" stroke="#f59e0b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <circle cx="300" cy="30" r="4.5" fill="#fbbf24" stroke="#0f172a" stroke-width="1.5"/>
+                                    <rect x="332" y="1" width="72" height="18" rx="5" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/>
+                                    <text x="368" y="14" text-anchor="middle" font-size="11" font-weight="900" fill="#92400e">Пін D8 (+)</text>
+
+                                    <!-- Реалістичний резистор 220 Ом вертикально -->
+                                    <line x1="465" y1="66" x2="465" y2="146" stroke="#94a3b8" stroke-width="4"/>
+                                    <path d="M457 82 Q457 76 465 76 Q473 76 473 82 L471 92 L471 120 L473 130 Q473 136 465 136 Q457 136 457 130 L459 120 L459 92 Z"
+                                          fill="#38bdf8" stroke="#0369a1" stroke-width="1.5"/>
+                                    <rect x="458" y="84" width="14" height="4" fill="#dc2626"/>
+                                    <rect x="459" y="95" width="12" height="4" fill="#dc2626"/>
+                                    <rect x="459" y="106" width="12" height="4" fill="#78350f"/>
+                                    <rect x="458" y="124" width="14" height="3.5" fill="#eab308"/>
+                                    <text x="482" y="103" font-size="12" font-weight="900" fill="#0369a1">Резистор</text>
+                                    <text x="482" y="118" font-size="12" font-weight="900" fill="#92400e">220 Ом</text>
+
+                                    <!-- Підпис Анода -->
+                                    <text x="478" y="152" font-size="12" font-weight="900" fill="#059669">+ Анод</text>
+
+                                    <!-- Реалістичний червоний світлодіод -->
+                                    <g transform="translate(465, 195)">
+                                        <circle cx="0" cy="0" r="32" fill="#fee2e2" opacity="0.7"/>
+                                        <circle cx="0" cy="0" r="20" fill="#ef4444" stroke="#b91c1c" stroke-width="2.5"/>
+                                        <ellipse cx="-6" cy="-7" rx="5.5" ry="3.5" transform="rotate(-30 -6 -7)" fill="#ffffff" opacity="0.82"/>
+                                        <text x="27" y="-2" font-size="13" font-weight="900" fill="#b91c1c">LED</text>
+                                        <text x="27" y="13" font-size="11" font-weight="800" fill="#7f1d1d">(червоний)</text>
+                                    </g>
+
+                                    <!-- Підпис Катода -->
+                                    <text x="478" y="236" font-size="12" font-weight="900" fill="#be123c">− Катод</text>
+
+                                    <!-- Перемичка від Катода LED до піна GND -->
+                                    <path d="M465 215 L465 304 L260 304 L260 280" fill="none" stroke="#1e293b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <circle cx="260" cy="280" r="4.5" fill="#f8fafc" stroke="#1e293b" stroke-width="2"/>
+                                    <rect x="330" y="294" width="76" height="18" rx="5" fill="#1e293b"/>
+                                    <text x="368" y="307" text-anchor="middle" font-size="11" font-weight="900" fill="#ffffff">GND (−)</text>
+                                </svg>
+                            </div>
+
+                            <!-- Покрокова інструкція збірки -->
+                            <div class="lg:col-span-6 space-y-3 text-base sm:text-lg font-bold">
+                                <div class="bg-teal-50 border-2 border-teal-400 rounded-2xl p-4 space-y-2">
+                                    <div class="text-xl font-black text-teal-950">Покроковий ланцюжок підключення:</div>
+                                    <p>1. З’єднай перемичкою пін <strong>GND</strong> на Arduino із синьою мінусовою шиною (<code class="font-mono">−</code>) макетної плати MB-102.</p>
+                                    <p>2. Встав світлодіод у два <strong>різні</strong> стовпчики робочого поля (наприклад, Анод <code class="font-mono">+</code> у <strong>10E</strong>, Катод <code class="font-mono">−</code> у <strong>11E</strong>).</p>
+                                    <p>3. З’єднай стовпчик Катода (<strong>11A</strong>) перемичкою із синьою шиною <code class="font-mono">GND (−)</code>.</p>
+                                    <p>4. Встанови резистор <strong>220 Ом</strong> між стовпчиком Анода (<strong>10C</strong>) та вільним стовпчиком (<strong>5C</strong>), а від <strong>5A</strong> проведи перемичку до піна <strong>D8</strong> на Arduino.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+
+            /* ---------------- СЛАЙД 9: ЗАВДАННЯ 4/12 (ТЕСТ — ПОМИЛКА ПРИ ЗБІРЦІ НА ПЛАТІ) ---------------- */
+            {
+                type: 'choice',
+                taskNum: 4,
+                topicLabel: 'Типові помилки при монтажі схеми на макетній платі',
+                question: 'Учень зібрав схему за скетчем для піна 8, але зовнішній світлодіод не світиться, хоча код завантажився без помилок. Яка найчастіша апаратна причина?',
+                options: [
+                    'Світлодіод вставлено зворотною полярністю (переплутано Анод і Катод) або забуто дріт GND',
+                    'Світлодіод синього кольору не може працювати з платою Arduino Uno',
+                    'Для зовнішнього світлодіода не потрібно писати pinMode(8, OUTPUT);',
+                    'Кабель USB має бути довжиною рівно 5 метрів'
+                ],
+                correct: 0,
+                explanation: 'Якщо програма завантажилася, але LED не світиться, насамперед перевіряють: 1) чи не переплутані довга (+) та коротка (−) ніжки світлодіода; 2) чи підключено спільний дріт GND; 3) чи всі ніжки стоять у потрібних вертикальних стовпчиках.'
+            },
+
+            /* ---------------- СЛАЙД 10: ЗАВДАННЯ 5/12 (РЕДАКТОР ARDUINO — PINMODE 8) ---------------- */
+            {
+                type: 'arduino',
+                taskNum: 5,
+                topicLabel: 'Налаштування цифрового піна 8 як виходу',
+                prompt: 'На макетній платі MB-102 світлодіод через резистор 220 Ом підключено до 8-го цифрового піна (катод — до шини GND). Налаштуй пін 8 на режим виходу (OUTPUT) у функції setup().',
+                setupLines: [
+                    'void setup() {',
+                    '  // Налаштуй цифровий пін 8 як вихід:'
+                ],
+                afterLines: [
+                    '}'
+                ],
+                correctDisplay: 'pinMode(8, OUTPUT);',
+                expectedConsole: 'Компіляція успішна! Цифровий пін 8 на платі MB-102 готовий до керування LED.',
+                validate: (code) => {
+                    const norm = code.trim().replace(/\s+/g, '');
+                    if (norm === 'pinMode(8,OUTPUT);') {
+                        return { ok: true, output: 'Компіляція успішна! Цифровий пін 8 на платі MB-102 готовий до керування LED.' };
+                    }
+                    if (norm === 'pinMode(8,OUTPUT)') {
+                        return { ok: false, output: "error: expected ';' before '}' token (забуто крапку з комою ;)" };
+                    }
+                    if (norm === 'pinMode(13,OUTPUT);') {
+                        return { ok: false, output: 'Увага! На макетній платі LED підключено до піна 8, а не до 13!' };
+                    }
+                    return { ok: false, output: 'Помилка! Очікувалася команда pinMode(8, OUTPUT);' };
+                },
+                explanation: 'Для роботи із зовнішнім світлодіодом на макетній платі (пін 8) у setup() вказуємо pinMode(8, OUTPUT);'
+            },
+
+            /* ---------------- СЛАЙД 11: ТЕОРІЯ — СИГНАЛ «SOS» ЗА АБЕТКОЮ МОРЗЕ (ЗАВДАННЯ №1) ---------------- */
+            {
+                type: 'theory',
+                render: () => `
+                    <div class="slide-card rounded-3xl p-5 sm:p-8 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h2 class="text-2xl sm:text-4xl font-black text-rose-700">Завдання №1: Сигнал лиха «SOS» за абеткою Морзе</h2>
+                            <span class="bg-rose-100 text-rose-900 font-black text-base sm:text-lg px-4 py-1 rounded-full">Розд. 2.1 • Практичний проєкт</span>
+                        </div>
+
+                        <p class="text-lg sm:text-xl font-semibold text-slate-800">
+                            Міжнародний сигнал <strong>«SOS»</strong> складається з трьох літер: <strong>S</strong> (три крапки <code class="font-mono font-black text-rose-700">• • •</code>), <strong>O</strong> (три тире <code class="font-mono font-black text-rose-700">— — —</code>) та <strong>S</strong> (три крапки <code class="font-mono font-black text-rose-700">• • •</code>).
+                        </p>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+                            <div class="lg:col-span-7 overflow-x-auto">
+                                <table class="w-full textbook-table border-collapse text-base sm:text-lg">
+                                    <thead>
+                                        <tr>
+                                            <th class="p-2.5 text-left">Елемент сигналу</th>
+                                            <th class="p-2.5 text-left">Позначення</th>
+                                            <th class="p-2.5 text-left">Тривалість світіння (HIGH)</th>
+                                            <th class="p-2.5 text-left">Пауза після спалаху (LOW)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="bg-white font-bold">
+                                        <tr>
+                                            <td class="p-2.5 text-sky-900">Крапка (літера <strong>S</strong>)</td>
+                                            <td class="p-2.5 font-mono text-2xl text-rose-600">•</td>
+                                            <td class="p-2.5 font-mono text-emerald-700">200 мс (0,2 с)</td>
+                                            <td class="p-2.5 font-mono">200 мс</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="p-2.5 text-amber-900">Тире (літера <strong>O</strong>)</td>
+                                            <td class="p-2.5 font-mono text-2xl text-rose-600">—</td>
+                                            <td class="p-2.5 font-mono text-emerald-700">600 мс (у 3 рази довше!)</td>
+                                            <td class="p-2.5 font-mono">200 мс</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="p-2.5 text-purple-900">Пауза між літерами / словами</td>
+                                            <td class="p-2.5 font-mono">S _ O _ S</td>
+                                            <td class="p-2.5 text-slate-500">LED вимкнено</td>
+                                            <td class="p-2.5 font-mono">400 мс / 1500 мс</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div class="lg:col-span-5 result-window rounded-2xl p-4 text-center space-y-2">
+                                <div class="flex justify-center">
+                                    <svg viewBox="0 0 100 100" class="w-20 h-20">
+                                        <circle cx="50" cy="50" r="34" fill="#fee2e2" stroke="#ef4444" stroke-width="3"/>
+                                        <circle cx="50" cy="50" r="20" class="led-sos-blink"/>
+                                    </svg>
+                                </div>
+                                <div class="text-xl font-black text-rose-800 tracking-widest font-mono">• • • &nbsp; — — — &nbsp; • • •</div>
+                                <p class="text-sm sm:text-base font-bold text-slate-700">
+                                    Тире за стандартом азбуки Морзе триває <strong>у 3 рази довше</strong> за крапку (200 мс × 3 = 600 мс)!
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+
+            /* ---------------- СЛАЙД 12: ЗАВДАННЯ 6/12 (ТЕСТ — АБЕТКА МОРЗЕ) ---------------- */
+            {
+                type: 'choice',
+                taskNum: 6,
+                topicLabel: 'Часові інтервали в сигналі «SOS» за абеткою Морзе',
+                question: 'Якщо тривалість «крапки» (•) в нашій програмі становить 200 мс, то якою має бути тривалість «тире» (—) для літери O?',
+                options: [
+                    '600 мс (у 3 рази довше за крапку)',
+                    '50 мс (у 4 рази коротше за крапку)',
+                    '200 мс (такою самою, як крапка)',
+                    '10 мс'
+                ],
+                correct: 0,
+                explanation: 'За правилами азбуки Морзе довжина «тире» дорівнює трьом «крапкам»: 200 мс × 3 = 600 мс (0,6 секунди).'
+            },
+
+            /* ---------------- СЛАЙД 13: ТЕОРІЯ — ОПТИМІЗАЦІЯ КОДУ ЧЕРЕЗ ЦИКЛ FOR ---------------- */
+            {
+                type: 'theory',
+                render: () => `
+                    <div class="slide-card rounded-3xl p-5 sm:p-8 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h2 class="text-2xl sm:text-4xl font-black text-sky-800">Як не писати одне й те саме 9 разів? Цикл <code class="font-mono text-teal-700">for</code>!</h2>
+                            <span class="bg-sky-100 text-sky-900 font-black text-base sm:text-lg px-4 py-1 rounded-full">Розд. 2.1 • Чистий код</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+                            <div class="lg:col-span-7 code-window rounded-2xl p-4 sm:p-5 font-mono text-sm sm:text-lg leading-relaxed overflow-x-auto">
+                                <div class="cpp-cm">// Літера S: 3 короткі спалахи (крапки)</div>
+                                <div><span class="cpp-kw">for</span> (<span class="cpp-kw">int</span> i = <span class="cpp-num">0</span>; i &lt; <span class="cpp-num">3</span>; i++) {</div>
+                                <div class="pl-5"><span class="cpp-fn">digitalWrite</span>(<span class="cpp-num">8</span>, <span class="cpp-val">HIGH</span>);</div>
+                                <div class="pl-5"><span class="cpp-fn">delay</span>(<span class="cpp-num">200</span>);</div>
+                                <div class="pl-5"><span class="cpp-fn">digitalWrite</span>(<span class="cpp-num">8</span>, <span class="cpp-val">LOW</span>);</div>
+                                <div class="pl-5"><span class="cpp-fn">delay</span>(<span class="cpp-num">200</span>);</div>
+                                <div>}</div>
+                                <div class="mt-1"><span class="cpp-fn">delay</span>(<span class="cpp-num">400</span>); <span class="cpp-cm">// пауза між літерами</span></div>
+                            </div>
+
+                            <div class="lg:col-span-1">${svgArrowRight}</div>
+
+                            <div class="lg:col-span-4 result-window rounded-2xl p-5 space-y-2.5">
+                                <div class="text-xl font-black text-teal-950">Як працює цикл <code class="font-mono">for</code>:</div>
+                                <p class="text-base sm:text-lg font-semibold text-slate-800">
+                                    Лічильник <code class="font-mono font-bold text-purple-700">i</code> приймає значення <strong>0, 1, 2</strong> — усього <strong>3 повтори</strong>.
+                                </p>
+                                <p class="text-base sm:text-lg font-semibold text-slate-800">
+                                    Код усередині фігурних дужок <code class="font-mono">{ ... }</code> автоматично виконується тричі поспіль!
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+
+            /* ---------------- СЛАЙД 14: ЗАВДАННЯ 7/12 (РЕДАКТОР ARDUINO — УВІМКНЕННЯ ПІНА 8) ---------------- */
+            {
+                type: 'arduino',
+                taskNum: 7,
+                topicLabel: 'Подача сигналу HIGH на зовнішній світлодіод (пін 8)',
+                prompt: 'Усередині циклу for для літери S увімкни зовнішній світлодіод, підключений до 8-го піна (подай рівень HIGH).',
+                setupLines: [
+                    'for (int i = 0; i < 3; i++) {',
+                    '  // Увімкни зовнішній LED на піні 8:'
+                ],
+                afterLines: [
+                    '  delay(200);',
+                    '  digitalWrite(8, LOW);',
+                    '  delay(200);',
+                    '}'
+                ],
+                correctDisplay: 'digitalWrite(8, HIGH);',
+                expectedConsole: 'Компіляція успішна! Пін 8 подає HIGH (+5 В) на LED.',
+                validate: (code) => {
+                    const norm = code.trim().replace(/\s+/g, '');
+                    if (norm === 'digitalWrite(8,HIGH);' || norm === 'digitalWrite(8,1);') {
+                        return { ok: true, output: 'Компіляція успішна! Пін 8 подає HIGH (+5 В) на LED.' };
+                    }
+                    if (norm === 'digitalWrite(8,HIGH)') {
+                        return { ok: false, output: "error: expected ';' before 'delay' (забуто крапку з комою ;)" };
+                    }
+                    return { ok: false, output: 'Помилка! Для увімкнення LED на 8-му піні напиши digitalWrite(8, HIGH);' };
+                },
+                explanation: 'Щоб засвітити зовнішній світлодіод на 8-му піні, подаємо високий рівень напруги: digitalWrite(8, HIGH);'
+            },
+
+            /* ---------------- СЛАЙД 15: ЗАВДАННЯ 8/12 (РЕДАКТОР ARDUINO — ВИМКНЕННЯ ПІНА 8) ---------------- */
+            {
+                type: 'arduino',
+                taskNum: 8,
+                topicLabel: 'Вимкнення зовнішнього світлодіода (пін 8, LOW)',
+                prompt: 'Тепер погаси зовнішній світлодіод на 8-му піні після паузи 200 мс (подай низький рівень LOW).',
+                setupLines: [
+                    'for (int i = 0; i < 3; i++) {',
+                    '  digitalWrite(8, HIGH);',
+                    '  delay(200);',
+                    '  // Вимкни зовнішній LED на піні 8:'
+                ],
+                afterLines: [
+                    '  delay(200);',
+                    '}'
+                ],
+                correctDisplay: 'digitalWrite(8, LOW);',
+                expectedConsole: 'Компіляція успішна! Пін 8 переведено в стан LOW (0 В).',
+                validate: (code) => {
+                    const norm = code.trim().replace(/\s+/g, '');
+                    if (norm === 'digitalWrite(8,LOW);' || norm === 'digitalWrite(8,0);') {
+                        return { ok: true, output: 'Компіляція успішна! Пін 8 переведено в стан LOW (0 В).' };
+                    }
+                    if (norm === 'digitalWrite(8,LOW)') {
+                        return { ok: false, output: "error: expected ';' before 'delay' (забуто крапку з комою ;)" };
+                    }
+                    return { ok: false, output: 'Помилка! Для вимкнення LED на 8-му піні напиши digitalWrite(8, LOW);' };
+                },
+                explanation: 'Команда digitalWrite(8, LOW); вимикає подачу струму з 8-го піна на світлодіод.'
+            },
+
+            /* ---------------- СЛАЙД 16: ЗАВДАННЯ 9/12 (ТЕСТ — ЛІТЕРА O В СИГНАЛІ SOS) ---------------- */
+            {
+                type: 'choice',
+                taskNum: 9,
+                topicLabel: 'Формування літери O (три тире) у скетчі SOS',
+                question: 'Який фрагмент коду правильно передає літеру «O» (три довгі спалахи по 600 мс) на піні 8?',
+                options: [
+                    'for (int i = 0; i < 3; i++) { digitalWrite(8, HIGH); delay(600); digitalWrite(8, LOW); delay(200); }',
+                    'for (int i = 0; i < 3; i++) { digitalWrite(8, HIGH); delay(50); digitalWrite(8, LOW); delay(50); }',
+                    'digitalWrite(8, LOW); delay(600);',
+                    'pinMode(8, INPUT); delay(600);'
+                ],
+                correct: 0,
+                explanation: 'Літера «O» в азбуці Морзе — це три довгі сигнали (тире по 600 мс), тому в циклі з 3 повторів використовується delay(600); при ввімкненому світлодіоді (HIGH).'
+            },
+
+            /* ---------------- СЛАЙД 17: ЗАВДАННЯ 10/12 (РЕДАКТОР ARDUINO — ТИРЕ 600 МС) ---------------- */
+            {
+                type: 'arduino',
+                taskNum: 10,
+                topicLabel: 'Тривалість «тире» (600 мс) для літери O',
+                prompt: 'У циклі для літери «O» (три тире) задай тривалість світіння світлодіода на піні 8 рівною 600 мілісекундам.',
+                setupLines: [
+                    'for (int i = 0; i < 3; i++) {',
+                    '  digitalWrite(8, HIGH);',
+                    '  // Тривалість тире в абетці Морзе (600 мс):'
+                ],
+                afterLines: [
+                    '  digitalWrite(8, LOW);',
+                    '  delay(200);',
+                    '}'
+                ],
+                correctDisplay: 'delay(600);',
+                expectedConsole: 'Компіляція успішна! Задано довгий імпульс (тире) 600 мс.',
+                validate: (code) => {
+                    const norm = code.trim().replace(/\s+/g, '');
+                    if (norm === 'delay(600);') {
+                        return { ok: true, output: 'Компіляція успішна! Задано довгий імпульс (тире) 600 мс.' };
+                    }
+                    if (norm === 'delay(600)') {
+                        return { ok: false, output: "error: expected ';' before 'digitalWrite' (забуто крапку з комою ;)" };
+                    }
+                    return { ok: false, output: 'Помилка! Для тире тривалістю 600 мс напиши delay(600);' };
+                },
+                explanation: 'Тире в сигналі «SOS» триває 600 мс (утричі довше за крапку 200 мс), тому пишемо delay(600);'
+            },
+
+            /* ---------------- СЛАЙД 18: ТЕОРІЯ — «СВІТЛОФОР» ТА СПЕЦИФІКАТОР CONST (РОЗД. 2.2) ---------------- */
+            {
+                type: 'theory',
+                render: () => `
+                    <div class="slide-card rounded-3xl p-5 sm:p-8 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h2 class="text-2xl sm:text-4xl font-black text-teal-800">Розд. 2.2: Проєкт «Світлофор» і ключове слово <code class="font-mono text-sky-700">const</code></h2>
+                            <span class="bg-teal-100 text-teal-900 font-black text-base sm:text-lg px-4 py-1 rounded-full">Розд. 2.2 • Світлофор</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+                            <div class="lg:col-span-6 code-window rounded-2xl p-4 sm:p-5 font-mono text-sm sm:text-base leading-relaxed overflow-x-auto">
+                                <div class="cpp-cm">// Даємо зрозумілі назви пінам через const:</div>
+                                <div><span class="cpp-kw">const int</span> pinRed = <span class="cpp-num">10</span>;</div>
+                                <div><span class="cpp-kw">const int</span> pinYellow = <span class="cpp-num">11</span>;</div>
+                                <div><span class="cpp-kw">const int</span> pinGreen = <span class="cpp-num">12</span>;</div>
+                                <div class="mt-1"><span class="cpp-kw">void</span> <span class="cpp-fn">setup</span>() {</div>
+                                <div class="pl-4"><span class="cpp-fn">pinMode</span>(pinRed, <span class="cpp-val">OUTPUT</span>);</div>
+                                <div class="pl-4"><span class="cpp-fn">pinMode</span>(pinYellow, <span class="cpp-val">OUTPUT</span>);</div>
+                                <div class="pl-4"><span class="cpp-fn">pinMode</span>(pinGreen, <span class="cpp-val">OUTPUT</span>);</div>
+                                <div>}</div>
+                                <div class="mt-1"><span class="cpp-kw">void</span> <span class="cpp-fn">loop</span>() {</div>
+                                <div class="pl-4"><span class="cpp-fn">digitalWrite</span>(pinRed, <span class="cpp-val">HIGH</span>);</div>
+                                <div class="pl-4"><span class="cpp-fn">digitalWrite</span>(pinYellow, <span class="cpp-val">LOW</span>);</div>
+                                <div class="pl-4"><span class="cpp-fn">digitalWrite</span>(pinGreen, <span class="cpp-val">LOW</span>);</div>
+                                <div class="pl-4"><span class="cpp-fn">delay</span>(<span class="cpp-num">1500</span>); <span class="cpp-cm">// червоний 1,5 с</span></div>
+                                <div>}</div>
+                            </div>
+
+                            <div class="lg:col-span-6 space-y-3">
+                                <div class="bg-amber-50 border-2 border-amber-400 rounded-2xl p-4 space-y-1.5">
+                                    <div class="text-xl font-black text-amber-950 flex items-center gap-2">
+                                        <i class="fa-solid fa-lock text-amber-600"></i>Навіщо писати <code class="font-mono">const int</code>?
+                                    </div>
+                                    <p class="text-base sm:text-lg font-semibold text-slate-800">
+                                        Специфікатор <code class="font-mono font-black text-sky-800">const</code> створює <strong>незмінну константу</strong>: програма не зможе випадково змінити номер піна під час роботи, а код стає легким для читання (<code class="font-mono">pinRed</code> замість цифри <code class="font-mono">10</code>).
+                                    </p>
+                                </div>
+
+                                <div class="bg-teal-50 border-2 border-teal-400 rounded-2xl p-4 space-y-1.5">
+                                    <div class="text-xl font-black text-teal-950 flex items-center gap-2">
+                                        <i class="fa-solid fa-traffic-light text-emerald-600"></i>Схема «Світлофора» на макетній платі:
+                                    </div>
+                                    <p class="text-base sm:text-lg font-semibold text-slate-800">
+                                        Кожен із трьох світлодіодів (D10, D11, D12) підключається через <strong>власний резистор</strong> (220 Ом – 1 кОм), а їхні катоди об’єднуються на спільній вертикальній шині <strong>GND (−)</strong>.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `
+            },
+
+            /* ---------------- СЛАЙД 19: ЗАВДАННЯ 11/12 (ТЕСТ — CONST INT ТА БАГАТО LED) ---------------- */
+            {
+                type: 'choice',
+                taskNum: 11,
+                topicLabel: 'Використання констант const int та підключення кількох LED',
+                question: 'Для чого в скетчі «Світлофор» із посібника номери пінів оголошують як const int pinRed = 10; і скільки резисторів потрібно для 3 світлодіодів?',
+                options: [
+                    'const забороняє змінювати номер піна в програмі; для 3 світлодіодів потрібно 3 окремі резистори',
+                    'const робить світлодіод у 3 рази яскравішим; резистор потрібен лише один на всю плату',
+                    'const автоматично вимикає живлення USB; резистори взагалі не потрібні',
+                    'const переводить цифрові піни в режим Wi-Fi; потрібно 6 резисторів'
+                ],
+                correct: 0,
+                explanation: 'Специфікатор const захищає номер піна від випадкової зміни в коді (константа), а кожному з трьох світлодіодів (червоному, жовтому, зеленому) потрібен власний струмообмежувальний резистор.'
+            },
+
+            /* ---------------- СЛАЙД 20: ТЕОРІЯ — ЗАВДАННЯ №2: ГІРЛЯНДА ІЗ 6 СВІТЛОДІОДІВ ---------------- */
+            {
+                type: 'theory',
+                render: () => `
+                    <div class="slide-card rounded-3xl p-5 sm:p-8 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h2 class="text-2xl sm:text-4xl font-black text-purple-800">Практичний розвиток: «Гірлянда із 6 світлодіодів»</h2>
+                            <span class="bg-purple-100 text-purple-900 font-black text-base sm:text-lg px-4 py-1 rounded-full">Практичне завдання №2</span>
+                        </div>
+
+                        <p class="text-lg sm:text-xl font-semibold text-slate-800">
+                            Опанувавши підключення 1 світлодіода («SOS») та 3 світлодіодів («Світлофор»), на практичному занятті ви легко зберете <strong>гірлянду із 6 світлодіодів</strong> (піни <strong>D7–D12</strong>):
+                        </p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-base sm:text-lg font-bold">
+                            <div class="bg-purple-50 border-2 border-purple-300 rounded-2xl p-4 space-y-1.5">
+                                <div class="text-xl font-black text-purple-900">Режим 1: Парні / непарні</div>
+                                <p class="text-slate-800">Спочатку спалахують 1, 3, 5-й світлодіоди (<code class="font-mono">HIGH</code>), а 2, 4, 6-й гаснуть (<code class="font-mono">LOW</code>), потім — навпаки!</p>
+                            </div>
+
+                            <div class="bg-sky-50 border-2 border-sky-300 rounded-2xl p-4 space-y-1.5">
+                                <div class="text-xl font-black text-sky-900">Режим 2: «Біжучий вогник»</div>
+                                <p class="text-slate-800">За допомогою циклу <code class="font-mono font-bold text-teal-700">for (int p = 7; p &lt;= 12; p++)</code> вогник послідовно перебігає зліва направо.</p>
+                            </div>
+
+                            <div class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-4 space-y-1.5">
+                                <div class="text-xl font-black text-emerald-900">Режим 3: Загальний спалах</div>
+                                <p class="text-slate-800">Усі 6 світлодіодів одночасно вимикаються на <code class="font-mono">500 мс</code>, а потім разом спалахують усі шість!</p>
+                            </div>
+                        </div>
+
+                        <div class="robot-bubble rounded-2xl p-3.5 text-center text-base sm:text-xl font-black text-slate-900">
+                            <i class="fa-solid fa-lightbulb text-amber-500 mr-2"></i>
+                            Для гірлянди із 6 світлодіодів знадобляться 6 резисторів та спільна мінусова шина GND макетної плати MB-102!
+                        </div>
+                    </div>
+                `
+            },
+
+            /* ---------------- СЛАЙД 21: ЗАВДАННЯ 12/12 (РЕДАКТОР ARDUINO — ПАУЗА МІЖ СЛОВАМИ SOS) ---------------- */
+            {
+                type: 'arduino',
+                taskNum: 12,
+                topicLabel: 'Завершення скетчу SOS: пауза перед повтором сигналу',
+                prompt: 'Сигнал «SOS» передано! Наприкінці функції loop() зроби паузу 2 секунди (2000 мс), перш ніж сигнал лиха повториться знову.',
+                setupLines: [
+                    '  // Літери S, O, S уже передано.',
+                    '  // Зроби паузу 2 секунди (2000 мс) перед повтором:'
+                ],
+                afterLines: [
+                    '}'
+                ],
+                correctDisplay: 'delay(2000);',
+                expectedConsole: 'Скетч «SOS» повністю готовий та прошитий у Arduino Uno R3!',
+                validate: (code) => {
+                    const norm = code.trim().replace(/\s+/g, '');
+                    if (norm === 'delay(2000);') {
+                        return { ok: true, output: 'Скетч «SOS» повністю готовий та прошитий у Arduino Uno R3!' };
+                    }
+                    if (norm === 'delay(2000)') {
+                        return { ok: false, output: "error: expected ';' before '}' token (забуто крапку з комою ;)" };
+                    }
+                    return { ok: false, output: 'Помилка! Для паузи на 2 секунди (2000 мс) напиши delay(2000);' };
+                },
+                explanation: 'Пауза 2000 мс (2 секунди) у кінці loop() чітко відокремлює один цикл сигналу «SOS» від наступного.'
+            },
+
+            /* ---------------- СЛАЙД 22: ФІНАЛЬНИЙ ПІДСУМОК ТА СЕРТИФІКАТ ---------------- */
+            {
+                type: 'summary',
+                render: () => buildSummarySlide()
+            }
+        ];
+
+        /* =========================================================================
+           4. ВИПАДКОВЕ ПЕРЕМІШУВАННЯ ВАРІАНТІВ ВІДПОВІДЕЙ У ТЕСТАХ
+           ========================================================================= */
+        function shuffleChoiceSlides() {
+            slides.forEach((slide) => {
+                if (slide.type !== 'choice' || !Array.isArray(slide.options)) return;
+                const paired = slide.options.map((text, index) => ({
+                    text,
+                    isCorrect: index === slide.correct
+                }));
+                for (let i = paired.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [paired[i], paired[j]] = [paired[j], paired[i]];
+                }
+                slide.options = paired.map(item => item.text);
+                slide.correct = paired.findIndex(item => item.isCorrect);
+            });
+        }
+
+        /* =========================================================================
+           5. РЕНДЕРИНГ ПОТОЧНОГО СЛАЙДА
+           ========================================================================= */
+        function renderCurrentSlide() {
+            const slide = slides[state.currentSlide];
+            const container = document.getElementById('slide-container');
+            const total = slides.length;
+
+            // Оновлюємо шапку та лінію прогресу
+            document.getElementById('slide-counter').textContent = `Слайд ${state.currentSlide + 1} / ${total}`;
+            document.getElementById('score-val').textContent = state.score;
+            const pct = Math.round(((state.currentSlide + 1) / total) * 100);
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+
+            if (state.firstName && state.lastName) {
+                const nameEl = document.getElementById('header-student-name');
+                nameEl.textContent = `Вихованець / вихованка: ${state.firstName} ${state.lastName}`;
+                nameEl.classList.remove('hidden');
+            }
+
+            // Рендеримо HTML залежно від типу слайда
+            if (slide.type === 'choice') {
+                container.innerHTML = renderChoiceSlide(slide);
+            } else if (slide.type === 'arduino') {
+                container.innerHTML = renderArduinoSlide(slide);
+            } else {
+                container.innerHTML = slide.render();
+            }
+
+            document.getElementById('slide-viewport').scrollTop = 0;
+
+            if (typeof slide.onMount === 'function') {
+                slide.onMount();
+            }
+
+            updateFooterControls();
+            scheduleFit();
+        }
+
+        /* =========================================================================
+           5. ШАБЛОН СЛАЙДА-ТЕСТУ (З ВАРІАНТАМИ ВІДПОВІДЕЙ, 1 СПРОБА)
+           ========================================================================= */
+        function renderChoiceSlide(slide) {
+            const formattedQ = escapeHtml(slide.question).replace(/\n/g, '<br>');
+            return `
+                <div class="slide-card rounded-3xl p-6 sm:p-10 space-y-6 border-teal-400">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-teal-100 pb-4">
+                        <span class="bg-teal-700 text-white font-black text-lg sm:text-xl px-5 py-1.5 rounded-2xl shadow-sm">
+                            <i class="fa-solid fa-circle-question mr-2"></i>Завдання ${slide.taskNum} із 12
+                        </span>
+                        <span class="bg-amber-100 text-amber-950 font-extrabold text-base sm:text-lg px-4 py-1.5 rounded-full border border-amber-300">
+                            +1 бал за правильну відповідь (1 спроба)
+                        </span>
+                    </div>
+
+                    <h2 class="text-xl sm:text-3xl md:text-4xl font-black text-slate-900 leading-snug">
+                        ${formattedQ}
+                    </h2>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="choice-grid">
+                        ${slide.options.map((opt, idx) => `
+                            <button id="opt-${idx}" onclick="submitChoice(${idx})"
+                                    class="btn-interactive text-left bg-slate-50 hover:bg-teal-50 border-3 border-slate-300 hover:border-teal-500 rounded-2xl p-5 text-lg sm:text-2xl font-bold text-slate-900 flex items-center gap-4 shadow-sm">
+                                <span class="w-11 h-11 rounded-xl bg-white border-2 border-slate-300 text-slate-800 font-black flex items-center justify-center shrink-0 text-xl">
+                                    ${String.fromCharCode(65 + idx)}
+                                </span>
+                                <span class="leading-snug">${escapeHtml(opt)}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+
+                    <!-- Блок зворотного зв'язку та пояснення -->
+                    <div id="task-feedback" class="hidden rounded-2xl p-5 sm:p-6 space-y-2 text-lg sm:text-2xl font-bold"></div>
+                </div>
+            `;
+        }
+
+        function submitChoice(selectedIdx) {
+            if (state.answeredSlides[state.currentSlide]) return; // Лише 1 спроба
+
+            const slide = slides[state.currentSlide];
+            const isCorrect = selectedIdx === slide.correct;
+
+            state.answeredSlides[state.currentSlide] = {
+                isCorrect,
+                topicLabel: slide.topicLabel
+            };
+
+            if (isCorrect) {
+                state.score += 1;
+                document.getElementById('score-val').textContent = state.score;
+            }
+
+            slide.options.forEach((_, idx) => {
+                const btn = document.getElementById(`opt-${idx}`);
+                btn.disabled = true;
+                btn.classList.remove('hover:bg-teal-50', 'hover:border-teal-500');
+
+                if (idx === slide.correct) {
+                    btn.className = 'text-left bg-emerald-100 border-4 border-emerald-500 rounded-2xl p-5 text-lg sm:text-2xl font-black text-emerald-950 flex items-center gap-4 shadow';
+                } else if (idx === selectedIdx && !isCorrect) {
+                    btn.className = 'text-left bg-rose-100 border-4 border-rose-500 rounded-2xl p-5 text-lg sm:text-2xl font-bold text-rose-950 flex items-center gap-4 opacity-95';
+                } else {
+                    btn.className = 'text-left bg-slate-100 border-2 border-slate-200 rounded-2xl p-5 text-lg sm:text-2xl font-bold text-slate-400 flex items-center gap-4 opacity-60';
+                }
+            });
+
+            const fb = document.getElementById('task-feedback');
+            fb.classList.remove('hidden');
+
+            if (isCorrect) {
+                fb.className = 'bg-emerald-50 border-3 border-emerald-500 text-emerald-950 rounded-2xl p-5 sm:p-6 space-y-2 text-lg sm:text-2xl font-bold';
+                fb.innerHTML = `
+                    <div class="text-2xl sm:text-3xl font-black text-emerald-700">
+                        <i class="fa-solid fa-circle-check mr-2"></i>Правильно! Нараховано +1 бал!
+                    </div>
+                    <p><strong>Пояснення:</strong> ${escapeHtml(slide.explanation)}</p>
+                `;
+            } else {
+                fb.className = 'bg-rose-50 border-3 border-rose-500 text-rose-950 rounded-2xl p-5 sm:p-6 space-y-2 text-lg sm:text-2xl font-bold';
+                fb.innerHTML = `
+                    <div class="text-2xl sm:text-3xl font-black text-rose-700">
+                        <i class="fa-solid fa-circle-xmark mr-2"></i>Неправильно. Бал не нараховано (0 балів).
+                    </div>
+                    <p class="text-emerald-900 bg-emerald-100 border border-emerald-400 rounded-xl px-4 py-2">
+                        <strong>Правильна відповідь:</strong> <span>${escapeHtml(slide.options[slide.correct])}</span>
+                    </p>
+                    <p><strong>Пояснення:</strong> ${escapeHtml(slide.explanation)}</p>
+                `;
+            }
+
+            updateFooterControls();
+            scheduleFit();
+        }
+
+        /* =========================================================================
+           6. ШАБЛОН СЛАЙДА З РЕДАКТОРОМ ARDUINO IDE (1 СПРОБА)
+           ========================================================================= */
+        function renderArduinoSlide(slide) {
+            const setupCount = slide.setupLines.length;
+            const inputLineNum = setupCount + 1;
+
+            return `
+                <div class="slide-card rounded-3xl p-5 sm:p-9 space-y-5 border-teal-500">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-teal-100 pb-3">
+                        <span class="bg-teal-700 text-white font-black text-lg sm:text-xl px-5 py-1.5 rounded-2xl shadow-sm">
+                            <i class="fa-solid fa-microchip mr-2"></i>Практичне завдання ${slide.taskNum} із 12
+                        </span>
+                        <span class="bg-amber-100 text-amber-950 font-extrabold text-base sm:text-lg px-4 py-1.5 rounded-full border border-amber-300">
+                            Симулятор Arduino IDE • +1 бал (1 спроба)
+                        </span>
+                    </div>
+
+                    <h2 class="text-xl sm:text-2xl md:text-3xl font-black text-slate-900 leading-snug">
+                        ${escapeHtml(slide.prompt)}
+                    </h2>
+
+                    <!-- Вікно Arduino IDE -->
+                    <div class="ard-ide rounded-2xl overflow-hidden text-slate-100 font-mono">
+                        <!-- Шапка IDE -->
+                        <div class="bg-teal-950 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 border-b border-teal-800">
+                            <div class="flex items-center gap-2">
+                                <span class="w-3.5 h-3.5 rounded-full bg-rose-500"></span>
+                                <span class="w-3.5 h-3.5 rounded-full bg-amber-400"></span>
+                                <span class="w-3.5 h-3.5 rounded-full bg-emerald-500"></span>
+                                <span class="ml-2 text-sm sm:text-base font-bold text-teal-200">SOS_Morse_MB102.ino • Arduino Uno (Pin 8)</span>
+                            </div>
+                            <!-- Швидкі кнопки для зручності на планшеті/телефоні -->
+                            <div class="flex items-center gap-1.5 text-sm">
+                                <span class="text-teal-300 hidden sm:inline mr-1">Вставити:</span>
+                                <button type="button" onclick="insertSnippet('pinMode()')" class="bg-teal-900 hover:bg-teal-800 px-2.5 py-1 rounded-lg font-bold text-amber-300">pinMode()</button>
+                                <button type="button" onclick="insertSnippet('digitalWrite()')" class="bg-teal-900 hover:bg-teal-800 px-2.5 py-1 rounded-lg font-bold text-sky-300">digitalWrite()</button>
+                                <button type="button" onclick="insertSnippet('delay()')" class="bg-teal-900 hover:bg-teal-800 px-2.5 py-1 rounded-lg font-bold text-emerald-300">delay()</button>
+                                <button type="button" onclick="insertSnippet(';')" class="bg-teal-900 hover:bg-teal-800 px-2.5 py-1 rounded-lg font-bold text-rose-300">;</button>
+                            </div>
+                        </div>
+
+                        <!-- Тіло коду -->
+                        <div class="p-4 sm:p-5 space-y-2.5 text-base sm:text-xl overflow-x-auto">
+                            ${slide.setupLines.map((line, i) => `
+                                <div class="flex items-start gap-4">
+                                    <span class="text-slate-500 select-none w-6 text-right shrink-0">${i + 1}</span>
+                                    <span class="${line.trim().startsWith('//') ? 'text-slate-400 italic' : 'text-teal-200'}">${escapeHtml(line)}</span>
+                                </div>
+                            `).join('')}
+
+                            <!-- Активний рядок введення коду -->
+                            <div class="flex items-center gap-4">
+                                <span class="text-amber-400 font-black select-none w-6 text-right shrink-0">${inputLineNum}</span>
+                                <input id="ard-code-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+                                       onkeydown="if(event.key==='Enter'){ runArduinoTask(); }"
+                                       class="ard-ide-input w-full rounded-xl px-4 py-2.5 text-lg sm:text-2xl font-mono">
+                            </div>
+
+                            ${slide.afterLines.map((line, i) => `
+                                <div class="flex items-start gap-4">
+                                    <span class="text-slate-500 select-none w-6 text-right shrink-0">${inputLineNum + i + 1}</span>
+                                    <span class="text-sky-300">${escapeHtml(line)}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+
+                        <!-- Панель завантаження та Консоль компілятора -->
+                        <div class="bg-slate-950 px-4 sm:px-5 py-3.5 border-t border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div class="text-base sm:text-xl flex-1">
+                                <span class="text-slate-400 font-bold">Вивід IDE &gt; </span>
+                                <span id="ard-console-out" class="text-slate-400">Натисни «→ Завантажити на плату»</span>
+                            </div>
+                            <button id="ard-run-btn" onclick="runArduinoTask()"
+                                    class="btn-interactive bg-emerald-500 hover:bg-emerald-600 disabled:bg-slate-700 disabled:text-slate-400 text-slate-950 font-sans font-black text-lg sm:text-xl px-6 py-2.5 rounded-xl shadow flex items-center justify-center gap-2 shrink-0">
+                                <i class="fa-solid fa-arrow-right"></i>Завантажити на плату
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="ard-empty-warn" class="hidden bg-amber-100 border-2 border-amber-400 text-amber-950 font-bold text-lg px-4 py-2 rounded-xl">
+                        <i class="fa-solid fa-keyboard mr-2"></i>Спочатку введи рядок коду в редакторі Arduino IDE!
+                    </div>
+
+                    <div id="task-feedback" class="hidden rounded-2xl p-5 space-y-2 text-lg sm:text-2xl font-bold"></div>
+                </div>
+            `;
+        }
+
+        function insertSnippet(snippet) {
+            const inp = document.getElementById('ard-code-input');
+            if (!inp || inp.disabled) return;
+            const start = inp.selectionStart ?? inp.value.length;
+            const end = inp.selectionEnd ?? inp.value.length;
+            inp.value = inp.value.slice(0, start) + snippet + inp.value.slice(end);
+            inp.focus();
+            const cursorOffset = snippet.endsWith('()') ? snippet.length - 1 : snippet.length;
+            inp.setSelectionRange(start + cursorOffset, start + cursorOffset);
+        }
+
+        function runArduinoTask() {
+            if (state.answeredSlides[state.currentSlide]) return; // Лише 1 спроба
+
+            const inp = document.getElementById('ard-code-input');
+            const warn = document.getElementById('ard-empty-warn');
+            const code = inp.value.trim();
+
+            if (!code) {
+                warn.classList.remove('hidden');
+                scheduleFit();
+                inp.focus();
+                return;
+            }
+            warn.classList.add('hidden');
+
+            const slide = slides[state.currentSlide];
+            const res = slide.validate(code);
+
+            state.answeredSlides[state.currentSlide] = {
+                isCorrect: res.ok,
+                topicLabel: slide.topicLabel
+            };
+
+            inp.disabled = true;
+            document.getElementById('ard-run-btn').disabled = true;
+
+            const consoleOut = document.getElementById('ard-console-out');
+            const fb = document.getElementById('task-feedback');
+            fb.classList.remove('hidden');
+
+            if (res.ok) {
+                state.score += 1;
+                document.getElementById('score-val').textContent = state.score;
+                consoleOut.className = 'text-emerald-400 font-bold';
+                consoleOut.textContent = res.output;
+
+                fb.className = 'bg-emerald-50 border-3 border-emerald-500 text-emerald-950 rounded-2xl p-5 space-y-2 text-lg sm:text-2xl font-bold';
+                fb.innerHTML = `
+                    <div class="text-2xl sm:text-3xl font-black text-emerald-700">
+                        <i class="fa-solid fa-circle-check mr-2"></i>Скетч успішно завантажено! +1 бал!
+                    </div>
+                    <p><strong>Пояснення:</strong> ${escapeHtml(slide.explanation)}</p>
+                `;
+            } else {
+                consoleOut.className = 'text-rose-400 font-bold';
+                consoleOut.textContent = res.output;
+
+                fb.className = 'bg-rose-50 border-3 border-rose-500 text-rose-950 rounded-2xl p-5 space-y-2 text-lg sm:text-2xl font-bold';
+                fb.innerHTML = `
+                    <div class="text-2xl sm:text-3xl font-black text-rose-700">
+                        <i class="fa-solid fa-circle-xmark mr-2"></i>Помилка компіляції. Бал не нараховано (0 балів).
+                    </div>
+                    <p class="text-emerald-950 bg-emerald-100 border border-emerald-400 rounded-xl px-4 py-2">
+                        <strong>Правильний код:</strong> <code class="font-mono font-black">${escapeHtml(slide.correctDisplay)}</code>
+                    </p>
+                    <p><strong>Пояснення:</strong> ${escapeHtml(slide.explanation)}</p>
+                `;
+            }
+
+            updateFooterControls();
+            scheduleFit();
+        }
+
+        /* =========================================================================
+           7. ФІНАЛЬНИЙ ПІДСУМОК ЗАНЯТТЯ ТА СЕРТИФІКАТ
+           ========================================================================= */
+        function buildSummarySlide() {
+            const fullName = `${state.firstName} ${state.lastName}`.trim() || 'Вихованець';
+            const score = state.score;
+
+            const mistakes = Object.values(state.answeredSlides)
+                .filter(a => !a.isCorrect)
+                .map(a => a.topicLabel);
+
+            let levelTitle = '';
+            let levelColor = '';
+            let wishText = '';
+
+            if (score >= 10) {
+                levelTitle = 'Високий рівень • Майстер схемотехніки';
+                levelColor = 'bg-emerald-100 text-emerald-900 border-emerald-500';
+                wishText = `Чудова робота, ${state.firstName}! Ти впевнено розібрався(лася) в будові макетної плати MB-102, безпечному підключенні світлодіодів із резисторами 220 Ом та програмуванні сигналу «SOS» за абеткою Морзе!`;
+            } else if (score >= 7) {
+                levelTitle = 'Достатній рівень';
+                levelColor = 'bg-sky-100 text-sky-900 border-sky-500';
+                wishText = `Гарний результат, ${state.firstName}! Ти вже вмієш підключати зовнішній світлодіод та писати код для піна 8. Повтори підтеми нижче — і легко досягнеш максимальних 12 балів!`;
+            } else if (score >= 4) {
+                levelTitle = 'Середній рівень';
+                levelColor = 'bg-amber-100 text-amber-900 border-amber-500';
+                wishText = `Непоганий початок, ${state.firstName}! Зверни особливу увагу на полярність ніжок світлодіода (Анод/Катод), вертикальні з’єднання MB-102 та синтаксис циклу for.`;
+            } else {
+                levelTitle = 'Початковий рівень';
+                levelColor = 'bg-rose-100 text-rose-900 border-rose-500';
+                wishText = `Не засмучуйся, ${state.firstName}! Онови сторінку, уважно переглянь схему макетної плати MB-102 та правила підключення резистора, і ти обов’язково впораєшся!`;
+            }
+
+            const recommendationHtml = mistakes.length > 0
+                ? `<div class="bg-amber-50 border-2 border-amber-400 rounded-2xl p-4 sm:p-5">
+                        <p class="text-lg sm:text-xl font-black text-amber-950 mb-2">
+                            <i class="fa-solid fa-compass mr-2 text-amber-600"></i>Рекомендуємо повторити такі питання:
+                        </p>
+                        <div class="flex flex-wrap gap-2">
+                            ${[...new Set(mistakes)].map(m => `<span class="bg-white border border-amber-400 text-amber-950 font-bold text-base sm:text-lg px-3.5 py-1 rounded-xl">${escapeHtml(m)}</span>`).join('')}
+                        </div>
+                   </div>`
+                : `<div class="bg-emerald-50 border-2 border-emerald-400 rounded-2xl p-4 sm:p-5 text-lg sm:text-xl font-black text-emerald-900">
+                        <i class="fa-solid fa-crown text-amber-500 mr-2"></i>Жодної помилки! Усі 12 завдань виконано на відмінно!
+                   </div>`;
+
+            return `
+                <div class="slide-card rounded-3xl p-6 sm:p-9 space-y-6 border-emerald-400">
+                    <div class="flex flex-col md:flex-row items-center justify-between gap-5 bg-gradient-to-r from-teal-50 via-cyan-50 to-emerald-50 border-2 border-teal-400 rounded-3xl p-6">
+                        <div class="space-y-2 text-center md:text-left">
+                            <span class="inline-block bg-teal-700 text-white font-black text-base px-4 py-1 rounded-full uppercase">Підсумок заняття №2 • Arduino</span>
+                            <h2 class="text-3xl sm:text-4xl md:text-5xl font-black text-slate-900">${escapeHtml(fullName)}</h2>
+                            <span class="inline-block border-2 font-black text-lg sm:text-xl px-4 py-1 rounded-xl ${levelColor}">${levelTitle}</span>
+                        </div>
+                        <div class="bg-white border-4 border-emerald-500 rounded-3xl px-8 py-4 text-center shadow-md shrink-0">
+                            <div class="text-base font-black text-slate-500 uppercase">Твій результат</div>
+                            <div class="text-5xl sm:text-6xl font-black text-emerald-700 leading-none mt-1">${score} <span class="text-3xl text-slate-400">/ 12</span></div>
+                            <div class="text-sm font-extrabold text-emerald-800 mt-1">балів</div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3">
+                        <h3 class="text-2xl sm:text-3xl font-black text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-microchip text-teal-600"></i>
+                            Що ми сьогодні опанували:
+                        </h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-base sm:text-lg font-bold">
+                            <div class="bg-teal-50 border-2 border-teal-300 rounded-2xl p-4 space-y-1">
+                                <div class="text-xl font-black text-teal-800">Макетна плата MB-102</div>
+                                <p class="text-slate-800">Горизонтальні шини живлення (+/−), вертикальні групи по 5 контактів та центральна канавка.</p>
+                            </div>
+                            <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 space-y-1">
+                                <div class="text-xl font-black text-amber-800">LED та резистор 220 Ом</div>
+                                <p class="text-slate-800">Анод (+) до піна, Катод (−) до GND та послідовний захист світлодіода резистором.</p>
+                            </div>
+                            <div class="bg-rose-50 border-2 border-rose-300 rounded-2xl p-4 space-y-1">
+                                <div class="text-xl font-black text-rose-800">«SOS» та «Світлофор»</div>
+                                <p class="text-slate-800">Кодування сигналу Морзе циклом <code class="font-mono">for</code>, константи <code class="font-mono">const int</code> та керування кількома LED.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-sky-50 border-2 border-sky-300 rounded-2xl p-5 text-lg sm:text-2xl font-bold text-sky-950 leading-relaxed">
+                        <i class="fa-solid fa-sparkles text-amber-500 mr-2"></i>${escapeHtml(wishText)}
+                    </div>
+
+                    ${recommendationHtml}
+
+                    <div class="flex justify-center pt-2">
+                        <button onclick="window.location.reload()" class="btn-interactive bg-slate-900 hover:bg-slate-800 text-white font-black text-xl sm:text-2xl px-8 py-4 rounded-2xl shadow-lg flex items-center gap-3">
+                            <i class="fa-solid fa-rotate-right"></i>
+                            Оновити сторінку та пройти спочатку
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        /* =========================================================================
+           8. ЛОГІКА НАВІГАЦІЇ ТА ІНТЕРАКТИВНОЇ МАКЕТНОЇ ПЛАТИ
+           ========================================================================= */
+        function buildRealisticBreadboardHoles() {
+            const layer = document.getElementById('mb102-holes-layer');
+            if (!layer || layer.childElementCount > 0) return;
+
+            const svgNS = 'http://www.w3.org/2000/svg';
+            const frag = document.createDocumentFragment();
+
+            const addText = (x, y, txt, size = 10, anchor = 'middle', color = '#1e293b') => {
+                const t = document.createElementNS(svgNS, 'text');
+                t.setAttribute('x', x);
+                t.setAttribute('y', y);
+                t.setAttribute('font-size', size);
+                t.setAttribute('font-weight', '800');
+                t.setAttribute('text-anchor', anchor);
+                t.setAttribute('fill', color);
+                t.setAttribute('font-family', 'Inter, sans-serif');
+                t.textContent = txt;
+                frag.appendChild(t);
+            };
+
+            const addHole = (cx, cy) => {
+                const outer = document.createElementNS(svgNS, 'rect');
+                outer.setAttribute('x', (cx - 3.6).toFixed(1));
+                outer.setAttribute('y', (cy - 3.6).toFixed(1));
+                outer.setAttribute('width', '7.2');
+                outer.setAttribute('height', '7.2');
+                outer.setAttribute('rx', '1.2');
+                outer.setAttribute('fill', '#cbd5e1');
+                frag.appendChild(outer);
+
+                const inner = document.createElementNS(svgNS, 'rect');
+                inner.setAttribute('x', (cx - 2.3).toFixed(1));
+                inner.setAttribute('y', (cy - 2.3).toFixed(1));
+                inner.setAttribute('width', '4.6');
+                inner.setAttribute('height', '4.6');
+                inner.setAttribute('rx', '0.7');
+                inner.setAttribute('fill', '#1e293b');
+                frag.appendChild(inner);
+            };
+
+            // 63 стовпчики (справа наліво 1..63, як на MB-102)
+            const startX = 868;
+            const stepX = 13.05;
+
+            // Ряди a-e (верх) та f-j (низ)
+            const topRows = [
+                { letter: 'a', y: 95 },
+                { letter: 'b', y: 110 },
+                { letter: 'c', y: 125 },
+                { letter: 'd', y: 140 },
+                { letter: 'e', y: 155 }
+            ];
+            const botRows = [
+                { letter: 'f', y: 195 },
+                { letter: 'g', y: 210 },
+                { letter: 'h', y: 225 },
+                { letter: 'i', y: 240 },
+                { letter: 'j', y: 255 }
+            ];
+
+            // Літери рядів зліва та справа
+            topRows.forEach(r => {
+                addText(27, r.y + 3.5, r.letter, 11);
+                addText(893, r.y + 3.5, r.letter, 11);
+            });
+            botRows.forEach(r => {
+                addText(27, r.y + 3.5, r.letter, 11);
+                addText(893, r.y + 3.5, r.letter, 11);
+            });
+
+            // Отвори робочого поля + номери стовпчиків (1, 5, 10, ..., 60)
+            for (let col = 1; col <= 63; col++) {
+                const cx = startX - (col - 1) * stepX;
+                if (col === 1 || col % 5 === 0) {
+                    addText(cx, 82, String(col), 10);
+                    addText(cx, 274, String(col), 10);
+                }
+                topRows.forEach(r => addHole(cx, r.y));
+                botRows.forEach(r => addHole(cx, r.y));
+            }
+
+            // 10 груп по 5 отворів на верхніх і нижніх шинах живлення (+ та -)
+            const railYs = [31, 47, 303, 319];
+            for (let g = 0; g < 10; g++) {
+                const groupStartCol = 2 + g * 6;
+                for (let k = 0; k < 5; k++) {
+                    const cx = startX - (groupStartCol + k - 1) * stepX;
+                    railYs.forEach(ry => addHole(cx, ry));
+                }
+            }
+
+            layer.appendChild(frag);
+        }
+
+        function selectBreadboardZone(idx) {
+            buildRealisticBreadboardHoles();
+            const zone = breadboardZones[idx];
+            if (!zone) return;
+
+            breadboardZones.forEach((_, i) => {
+                const btn = document.getElementById(`bb-btn-${i}`);
+                if (btn) {
+                    if (i === idx) {
+                        btn.className = 'px-3 py-1.5 rounded-xl text-sm sm:text-base font-black border-2 bg-teal-600 text-white border-teal-700 shadow-sm transition';
+                    } else {
+                        btn.className = 'px-3 py-1.5 rounded-xl text-sm sm:text-base font-extrabold border-2 bg-white hover:bg-teal-50 text-teal-900 border-teal-300 transition';
+                    }
+                }
+
+                const zRect = document.getElementById(`mb-zone-rect-${i}`);
+                if (zRect) {
+                    if (i === idx) {
+                        zRect.setAttribute('fill', 'rgba(20, 184, 166, 0.22)');
+                        zRect.setAttribute('stroke', '#0d9488');
+                    } else {
+                        zRect.setAttribute('fill', 'transparent');
+                        zRect.setAttribute('stroke', 'transparent');
+                    }
+                }
+            });
+
+            const infoEl = document.getElementById('breadboard-zone-info');
+            if (infoEl) {
+                infoEl.innerHTML = `
+                    <div class="text-xl sm:text-2xl font-black text-teal-950">${escapeHtml(zone.title)}</div>
+                    <p class="text-base sm:text-xl font-semibold text-slate-800 leading-snug">${escapeHtml(zone.desc)}</p>
+                `;
+            }
+        }
+
+        function handleNameInput() {
+            state.firstName = document.getElementById('inp-firstname').value.trim();
+            state.lastName = document.getElementById('inp-lastname').value.trim();
+            const errEl = document.getElementById('intro-error');
+            if (errEl && !errEl.classList.contains('hidden')) {
+                errEl.classList.add('hidden');
+                scheduleFit();
+            }
+            updateFooterControls();
+        }
+
+        function updateFooterControls() {
+            const slide = slides[state.currentSlide];
+            const nextBtn = document.getElementById('next-btn');
+            const nextLabel = document.getElementById('next-btn-label');
+            const hint = document.getElementById('footer-hint');
+            const footer = document.getElementById('lesson-footer');
+
+            if (slide.type === 'summary') {
+                footer.classList.add('hidden');
+                return;
+            }
+            footer.classList.remove('hidden');
+
+            if (slide.type === 'intro') {
+                nextLabel.textContent = 'Розпочати заняття';
+                nextBtn.disabled = false;
+                hint.innerHTML = '';
+            } else if (slide.type === 'choice' || slide.type === 'arduino') {
+                const answered = Boolean(state.answeredSlides[state.currentSlide]);
+                nextBtn.disabled = !answered;
+                nextLabel.textContent = state.currentSlide === slides.length - 2 ? 'До підсумку' : 'Далі';
+                hint.innerHTML = answered
+                    ? `<i class="fa-solid fa-circle-check text-emerald-600"></i><span>Завдання зараховано. Натисни «Далі», щоб продовжити.</span>`
+                    : `<i class="fa-solid fa-hand text-amber-500"></i><span>Спочатку виконай завдання на цьому слайді (1 спроба).</span>`;
+            } else {
+                nextBtn.disabled = false;
+                nextLabel.textContent = 'Далі';
+                hint.innerHTML = '';
+            }
+        }
+
+        function goNextSlide() {
+            const slide = slides[state.currentSlide];
+
+            if (slide.type === 'intro') {
+                const fn = document.getElementById('inp-firstname').value.trim();
+                const ln = document.getElementById('inp-lastname').value.trim();
+                if (!fn || !ln) {
+                    document.getElementById('intro-error').classList.remove('hidden');
+                    scheduleFit();
+                    if (!fn) document.getElementById('inp-firstname').focus();
+                    else document.getElementById('inp-lastname').focus();
+                    return;
+                }
+                state.firstName = fn;
+                state.lastName = ln;
+            }
+
+            if ((slide.type === 'choice' || slide.type === 'arduino') && !state.answeredSlides[state.currentSlide]) {
+                return;
+            }
+
+            if (state.currentSlide < slides.length - 1) {
+                state.currentSlide += 1;
+                renderCurrentSlide();
+            }
+        }
+
+        /* =========================================================================
+           9. АВТОМАСШТАБУВАННЯ СЛАЙДА ПІД ЕКРАН ТА ДОПОМІЖНІ УТИЛІТИ
+           ========================================================================= */
+        let fitRafId = null;
+
+        function scheduleFit() {
+            fitSlideToViewport();
+            if (fitRafId) cancelAnimationFrame(fitRafId);
+            fitRafId = requestAnimationFrame(() => {
+                fitSlideToViewport();
+                fitRafId = requestAnimationFrame(() => {
+                    fitSlideToViewport();
+                    fitRafId = null;
+                });
+            });
+        }
+
+        function fitSlideToViewport() {
+            const viewport = document.getElementById('slide-viewport');
+            const container = document.getElementById('slide-container');
+            if (!viewport || !container) return;
+
+            const card = container.firstElementChild;
+            if (!card) return;
+
+            const vStyle = window.getComputedStyle(viewport);
+            const padY = parseFloat(vStyle.paddingTop) + parseFloat(vStyle.paddingBottom);
+            const padX = parseFloat(vStyle.paddingLeft) + parseFloat(vStyle.paddingRight);
+            const availH = Math.max(180, viewport.clientHeight - padY - 4);
+            const availW = Math.max(240, viewport.clientWidth - padX - 4);
+            const scrollBlocks = card.querySelectorAll('.overflow-x-auto');
+
+            viewport.style.overflowY = 'hidden';
+
+            let low = 8.0;
+            let high = 44.0;
+            let best = low;
+
+            for (let i = 0; i < 16; i++) {
+                const mid = (low + high) / 2;
+                document.documentElement.style.fontSize = mid.toFixed(2) + 'px';
+
+                const fitsH = card.scrollHeight <= availH;
+                const fitsW = card.scrollWidth <= availW + 1;
+
+                let fitsInner = true;
+                if (mid > 12.5) {
+                    for (let j = 0; j < scrollBlocks.length; j++) {
+                        if (scrollBlocks[j].scrollWidth > scrollBlocks[j].clientWidth + 2) {
+                            fitsInner = false;
+                            break;
+                        }
+                    }
+                }
+
+                if (fitsH && fitsW && fitsInner) {
+                    best = mid;
+                    low = mid;
+                } else {
+                    high = mid;
+                }
+            }
+
+            document.documentElement.style.fontSize = best.toFixed(2) + 'px';
+
+            if (card.scrollHeight > availH + 2) {
+                viewport.style.overflowY = 'auto';
+            } else {
+                viewport.style.overflowY = 'hidden';
+            }
+        }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            } else if (document.exitFullscreen) {
+                document.exitFullscreen();
+            }
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        window.addEventListener('resize', () => {
+            scheduleFit();
+        });
+
+        document.addEventListener('fullscreenchange', () => {
+            setTimeout(scheduleFit, 60);
+        });
+
+        window.onload = function () {
+            shuffleChoiceSlides();
+            const viewport = document.getElementById('slide-viewport');
+            if (window.ResizeObserver && viewport) {
+                const ro = new ResizeObserver(() => fitSlideToViewport());
+                ro.observe(viewport);
+            }
+            renderCurrentSlide();
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(() => scheduleFit());
+            }
+        };
+    </script>
+</body>
+</html>
